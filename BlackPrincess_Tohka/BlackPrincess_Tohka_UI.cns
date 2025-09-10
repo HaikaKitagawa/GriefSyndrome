@@ -1,0 +1,130 @@
+;=====================================================================
+;---------------【hide UI】-------------------------------------------
+;=====================================================================
+
+[Statedef 34000];                      
+anim = 9998
+ctrl = 0
+
+;=====================================================================
+;    You can  hide UI  by  set var(1)
+;    你可以将此变量设置为0   用来隐藏AI控制时的强度显示
+;    但   强烈建议不要修改   因为将无法显示 召唤折纸 的冷却时间
+;=====================================================================
+
+[State 0, ParentVarSet]          ;-------UI是否隐藏？推荐为显示
+type = ParentVarSet
+trigger1 =  1
+v = 1
+value = 1       ; 0     hide UI         关闭界面
+                ; 1     show UI         显示界面
+
+
+
+[State 0, VarSet]
+type = ParentVarSet
+trigger1 = 1
+v = 51
+value = 15                        ;-------UI的【纵向】位置，如果默认位置与您的界面冲突严重 可以调节这里
+ignorehitpause = 1
+persistent = 1
+ ;  负数为向上移动UI  正数为向下移动UI
+ ;  比如-25 就是把UI的位置 从默认的地方向上移动 25个单位
+                                ;-----      默认为0
+ 
+ 
+ 
+ [State 0, VarSet]
+type = ParentVarSet
+trigger1 = 1
+v = 52
+value = -28                     ;-------UI的【横向】位置，如果默认位置与您的界面冲突严重 可以调节这里
+ignorehitpause = 1
+persistent = 1
+                                ;-----      默认为0
+                                
+                                
+;=====================================================================
+;---------------------------------------------------------------------
+;        【手加减】的设置
+;    这里我设置一个变量用来弱化人物强度
+;        本体的  var(57)是一个根据血量和时间变化的变量,并根据此 helper的var(57)而变化,请不要调节此变量
+;    此helper的  var(57)是一个可以调节的变量,可以输入 【1-10】 的数字，来弱化人物
+;    这里我默认的是 8,数字越大,闲逛或失误的几率越大。
+;    如果遇到比自己弱势的对手，可以尝试此 【手加减】的设置，遇到强手请设置为0或用其他P数
+;---------------------------------------------------------------------
+;=====================================================================
+[State 0, VarSet]
+type = VarSet
+trigger1 = roundstate !=2
+var(56) = 0                         ;-------这里请勿修改
+ignorehitpause = 1
+persistent = 1
+
+[State 0, VarSet]
+type = VarAdd
+trigger1 = roundstate =2
+var(56) = 1                         ;-------这里请勿修改
+ignorehitpause = 1
+persistent = 1
+
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = 1
+var(57) = 8               ;-------这里可以调节 【手加减】的程度，范围是1-10，    （ 1为较小； 10为较大幅度的弱化; 默认为8 ）
+ignorehitpause = 1
+persistent = 1
+
+
+[State 0, VarSet]
+type = ParentVarSet
+trigger1 = root,palno = 1          ;-------这里可以调节   应用【手加减】的P数
+trigger2 = root,palno = 4          ;-------这里可以调节   应用【手加减】的P数
+;trigger3 = root,palno = 7         ;-------这里可以调节   应用【手加减】的P数
+v = 57
+value=ceil(0.01*(11-root,fvar(22))*(var(57))*(30-9*(root,life<(root,lifemax*0.9)||var(56)>900)-9*(root,life<(root,lifemax*0.7)||var(56)>1200)-9*(root,life<(root,lifemax*0.4)||var(56)>1500)))
+ignorehitpause = 1
+persistent = 1                    ;-------这里请勿修改
+
+
+;=====================================================================
+;  【End】
+;  结束，并没有别的调节
+;=====================================================================
+
+[State 34000, AssertSpecial]
+type = AssertSpecial
+Trigger1 = 1
+flag = NoShadow
+flag2 = invisible
+
+
+[State 34000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+
+[State 34000,0]
+type=selfstate
+trigger1=!ishelper
+value=0
+
+[State 10000,娫堘偄偱杮懱偑棃偨傜棫偪傊堏峴]
+type=selfstate
+trigger1=!ishelper
+value=0
+
+[State 0, Turn]
+type = Turn
+trigger1 =  facing = root,facing
+;ignorehitpause =
+;persistent =
+
+[State 0, PosSet]                        ;前
+type = PosSet
+trigger1 = 1
+x = root,pos x + 75*(facing)*(-1)
+y = 25
+;ignorehitpause =
+;persistent =

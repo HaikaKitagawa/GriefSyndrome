@@ -1,0 +1,17 @@
+function Init_Tohka(t)
+{
+    this.type = 1;
+    this.fontType = 1;
+    this.PlayerInit("1", t.playerID);
+    this.CompileFile("data/actor/Tohka.nut", this.u);
+    this.u.CA = 1200;
+    this.u.regainCycle = 5;
+    this.u.regainRate = 2;
+    this.u.magicUse = 0;
+    this.u.atkOffset = 0.1;
+    this.SetMotion(this.u.CA + 0, 0);
+    this.SetUpdateFunction(this.u.Update_Normal);
+    this.fallLabel = this.u.BeginFall;
+    this.u.dexLV = 5;
+    this.world2d.CreateActor(this.x, this.y, this.direction, this.Player_Shadow, this.DefaultShotTable());
+}

@@ -1,0 +1,177 @@
+<?xml version="1.0"?>
+<GSPatProject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Settings>
+    <ProjectName>未命名</ProjectName>
+    <Directories>
+      <Directory Name="image" Usage="Image" />
+    </Directories>
+    <Palettes />
+  </Settings>
+  <Images>
+    <FrameImage ImageID="tohka_standby_0">
+      <Resource>tohka_standby_0.cv2</Resource>
+      <W>236</W>
+      <H>231</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_1">
+      <Resource>tohka_standby_1.cv2</Resource>
+      <W>237</W>
+      <H>230</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_10">
+      <Resource>tohka_standby_10.cv2</Resource>
+      <W>239</W>
+      <H>230</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_11">
+      <Resource>tohka_standby_11.cv2</Resource>
+      <W>242</W>
+      <H>229</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_12">
+      <Resource>tohka_standby_12.cv2</Resource>
+      <W>244</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_13">
+      <Resource>tohka_standby_13.cv2</Resource>
+      <W>244</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_14">
+      <Resource>tohka_standby_14.cv2</Resource>
+      <W>241</W>
+      <H>229</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_15">
+      <Resource>tohka_standby_15.cv2</Resource>
+      <W>238</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_2">
+      <Resource>tohka_standby_2.cv2</Resource>
+      <W>239</W>
+      <H>230</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_3">
+      <Resource>tohka_standby_3.cv2</Resource>
+      <W>242</W>
+      <H>229</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_4">
+      <Resource>tohka_standby_4.cv2</Resource>
+      <W>244</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_5">
+      <Resource>tohka_standby_5.cv2</Resource>
+      <W>244</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_6">
+      <Resource>tohka_standby_6.cv2</Resource>
+      <W>241</W>
+      <H>228</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_7">
+      <Resource>tohka_standby_7.cv2</Resource>
+      <W>238</W>
+      <H>230</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_8">
+      <Resource>tohka_standby_8.cv2</Resource>
+      <W>236</W>
+      <H>231</H>
+    </FrameImage>
+    <FrameImage ImageID="tohka_standby_9">
+      <Resource>tohka_standby_9.cv2</Resource>
+      <W>237</W>
+      <H>230</H>
+    </FrameImage>
+  </Images>
+  <Actions>
+    <Action ActionID="Standby" Category="">
+      <Segments>
+        <AnimationSegment IsLoop="false">
+          <Frame>
+            <ImageID>tohka_standby_0</ImageID>
+            <OriginX>171</OriginX>
+            <OriginY>225</OriginY>
+            <Duration>5</Duration>
+            <Points>
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+            </Points>
+            <PhysicalBox X="-20" Y="-208" W="47" H="208" />
+            <HitBoxes>
+              <Box X="-31" Y="-177" W="56" H="92" R="0" />
+            </HitBoxes>
+            <AttackBoxes />
+          </Frame>
+        </AnimationSegment>
+        <AnimationSegment IsLoop="false">
+          <Frame>
+            <ImageID>tohka_standby_1</ImageID>
+            <OriginX>171</OriginX>
+            <OriginY>224</OriginY>
+            <Duration>5</Duration>
+            <Points>
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+            </Points>
+            <HitBoxes />
+            <AttackBoxes />
+          </Frame>
+        </AnimationSegment>
+        <AnimationSegment IsLoop="false">
+          <Frame>
+            <ImageID>tohka_standby_2</ImageID>
+            <OriginX>172</OriginX>
+            <OriginY>224</OriginY>
+            <Duration>5</Duration>
+            <Points>
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+            </Points>
+            <HitBoxes />
+            <AttackBoxes />
+          </Frame>
+        </AnimationSegment>
+        <AnimationSegment IsLoop="false">
+          <Frame>
+            <ImageID>tohka_standby_3</ImageID>
+            <OriginX>173</OriginX>
+            <OriginY>223</OriginY>
+            <Duration>5</Duration>
+            <Points>
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+              <FramePoint X="0" Y="0" />
+            </Points>
+            <HitBoxes />
+            <AttackBoxes />
+          </Frame>
+        </AnimationSegment>
+      </Segments>
+      <Behaviors />
+    </Action>
+  </Actions>
+  <Exporter xsi:type="PlayerExporter">
+    <Animations>
+      <Stand>Standby</Stand>
+    </Animations>
+    <PlayerInformation>
+      <MagicUse>0</MagicUse>
+    </PlayerInformation>
+    <Skills />
+    <BaseIndex>1200</BaseIndex>
+    <PlayerName>Tohka</PlayerName>
+    <ScriptFileName>Tohka</ScriptFileName>
+    <PlayerStringType>1</PlayerStringType>
+    <PlayerIntType>1</PlayerIntType>
+    <PlayerFontType>1</PlayerFontType>
+  </Exporter>
+</GSPatProject>

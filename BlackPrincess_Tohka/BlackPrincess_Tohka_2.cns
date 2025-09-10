@@ -1,0 +1,9824 @@
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;---------------------------------------------------------------------------
+;【4x】 盾防     开始+持续
+[Statedef 1700]
+type    = S
+movetype= I
+physics = S
+poweradd= 10+2*fvar(22)
+velset = 0,0
+ctrl = 0
+anim = 1700
+sprpriority = 1
+;facep2 = 1
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = 1
+y = 0
+IgnoreHitPause = 1
+
+;-------------------------------------------------  fx  -------
+;-----------------------ADD     黑圈
+[State 2001]
+type = Explod
+;trigger1 = numexplod(16349)=0       ;盾防间隔控制用
+trigger1 = time = 1
+anim = 8233              ;
+pos = -5,-65
+;scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8233                ;
+bindtime = -1
+sprpriority = -3
+;accel = 0.2,0
+;vel = 2.2,0
+;ontop = 1
+supermovetime = 9999
+pausemovetime = 9999
+removeongethit = 1
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+[State 0, Explod]
+type = Explod
+trigger1= 0
+trigger1= time = 1
+anim = 6911
+id = 6911
+pos = 0,-65
+scale = 0.65,0.65
+postype = p1
+bindtime = -1
+removetime = -2
+sprpriority = 2
+removeongethit = 1
+ownpal = 1
+supermovetime = 999
+pausemovetime = 999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;778899
+[State 5210, green]
+type = PalFX
+trigger1 = time = [0,1]
+trigger1 = time%2 = 0
+time = 1
+add = 188,12,188
+
+[State 5210, green]
+type = PalFX
+trigger1 = time = [2,3]
+trigger1 = time%2 = 0
+time = 1
+add = 188,36,188
+
+[State 5210, green]
+type = PalFX
+trigger1 = time = [4,12]
+trigger1 = time%2 = 0
+time = 1
+add = 188,12,188
+
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = time = 1
+value = 500,5   ;6911,0 ; 123, 0
+IgnoreHitPause = 1
+persistent = 0
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = time = 2
+value = 200,0+(random % 4)   ;6911,0 ; 123, 0
+IgnoreHitPause = 1
+persistent = 0
+
+;---------------------------VS 对手距离过大  使用全屏抓
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = fvar(22)>=5
+trigger1 = ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) > 45
+value = ,AT
+time = 2
+IgnoreHitPause = 1
+
+
+;------------------------------------------------- f 1700
+
+
+[State -2]                      ;盾防    防御性能
+type = HitOverride
+triggerall = 1                           ; on/off
+;Triggerall = fvar(22)>=5
+;triggerall = var(59) > 0
+triggerall =  !ishelper && alive && RoundState = 2
+;triggerall =   !Enemy,HitDefAttr = SCA,AT
+;triggerall = helper(32000),var(39)=0  ||     helper(32000),var(38)=0   ;cooldown
+;triggerall =  time > 2
+Trigger1 = 1
+
+attr = SCA,AA,AP;,AT
+stateno = 1701
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+;-----------------------------------------------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------------------------------------
+
+
+
+[State 210, 5]
+type = ChangeState
+triggerall = !Var(59)                              ;    for    human
+triggerall = !IsHelper
+;triggerall = Alive
+triggerall = statetype != A
+triggerall = time >= 12
+
+trigger1 = command != "holdx"   ; &&  0
+trigger2 = time > 360
+
+trigger3 =  RoundState != 2
+trigger4 =  command = "holddown"  || command = "holdup" || command = "holdfwd"
+
+;trigger5 = EnemyNear(var(55)),stateno = helper(33000),var(7)  &&  helper(33000),var(7) !=0      ;记录过的对方投技账号
+;trigger6 = EnemyNear(var(55)),stateno = helper(33000),var(8)  &&  helper(33000),var(8) !=0      ;记录过的对方投技账号
+;trigger7 = EnemyNear(var(55)),stateno = helper(33000),var(9)  &&  helper(33000),var(9) !=0      ;记录过的对方投技账号
+
+value = 1708
+ctrl = 0
+
+
+[State 210, 5]
+type = ChangeState
+triggerall = Var(59) > 0                         ;    for    ai
+triggerall = !IsHelper
+;triggerall = Alive
+triggerall = statetype != A
+triggerall = var(17)=0  ||  time >= 360           ;非长时
+triggerall = time >= 12
+
+trigger1 = time >= 360
+trigger2 = time > 30 && random < 25  + 75*(fvar(19)>0) + 50*(time > 60) + 50*(time > 90) + 250*(fvar(18)>0 && var(17)=0) ;非长时，有机会则解除
+
+trigger3 = Enemy,HitDefAttr = SCA,AT  ||  var(48)> 0
+trigger4 = RoundState != 2
+trigger5 =  (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+
+trigger6 =  time > 30 &&  !Enemy,numproj && var(17) = 0 && fvar(18)> 0        ;机会
+trigger7 =  time > 30 &&  !Enemy,numproj && random < 5 + 0.5*(p2dist x - 150)*(p2dist x - 150 > 0)
+trigger8 =  time > 30 &&  !Enemy,numproj && p2bodydist x > 45 && EnemyNear(var(55)),stateno < 200
+trigger9 =  time > 20 &&  fvar(19) > 0
+
+trigger10 = EnemyNear(var(55)),stateno = helper(33000),var(7)  &&  helper(33000),var(7) !=0      ;记录过的对方投技账号
+trigger11 = EnemyNear(var(55)),stateno = helper(33000),var(8)  &&  helper(33000),var(8) !=0      ;记录过的对方投技账号
+trigger12 = EnemyNear(var(55)),stateno = helper(33000),var(9)  &&  helper(33000),var(9) !=0      ;记录过的对方投技账号
+
+trigger13 = time > 30  &&  var(49) > 0   &&  EnemyNear(var(55)),movecontact = 0  &&  EnemyNear(var(55)),animtime < -30
+
+value = 1708
+ctrl = 0
+
+
+;---------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;盾防   中途    01
+[Statedef 1701]
+type    = S
+movetype= I
+physics = S
+ctrl = 0
+anim = 1701   +10*(EnemyNear(var(55)),statetype = C)
+velset = 0,0
+poweradd= 40+8*fvar(22)
+sprpriority = 1
+;facep2 = 1
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = anim = 1701
+trigger1 = time = 0
+;value = 1706       ;单独测试每个动作
+value = 1701  + (random % 7)
+ignorehitpause =  1
+persistent =  0
+
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = time = 1
+time = 6
+freq = 40
+ampl = 5
+ignorehitpause = 1
+persistent =  0
+
+
+
+;-------------------------------------------------  fx  -------
+;778899
+[State 5210, green]
+type = PalFX
+trigger1 = time = [0,1]
+trigger1 = time%2 = 0
+time = 1
+add = 188,12,188
+
+[State 5210, green]
+type = PalFX
+trigger1 = time = [2,3]
+trigger1 = time%2 = 0
+time = 1
+add = 188,36,188
+
+[State 5210, green]
+type = PalFX
+trigger1 = time = [4,8+2*(anim=[1705,1706])]
+trigger1 = time%2 = 0
+time = 1
+add = 188,12,188
+
+;-------------------------------------------------
+
+
+[State 0, Turn]
+type = Turn
+trigger1 =  time = 0
+trigger1 =     (  (EnemyNear(var(55)),pos x - pos x)*facing  )    < 0 ;-5
+ignorehitpause = 1
+persistent = 0
+
+
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = 1
+y = 0
+IgnoreHitPause = 1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = animelemtime(6)<0
+value = SCA
+time = 2
+IgnoreHitPause = 1
+
+;-------------------------------------------------f 1701
+
+
+[State -2]                      ;盾防    防御性能
+type = HitOverride
+triggerall = 1                           ; on/off
+;Triggerall = fvar(22)>=5
+;triggerall = var(59) > 0
+triggerall =  !ishelper && alive && RoundState = 2
+;triggerall =  !Enemy,HitDefAttr = SCA,AT
+;triggerall = helper(32000),var(39)=0  ||     helper(32000),var(38)=0   ;cooldown
+;triggerall =  time > 2
+Trigger1 = animelemtime(5)>0
+
+attr = SCA,AA,AP;,AT
+stateno = 1701      + (750-1701)*(power >= 1000 && ( var(46)>150 && random < 55 || var(46)>300 && random < 155 )  )    ;防止无限循环
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+;-----------------------------------------------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------------------------------------
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = animelem = 2
+x = -4.5 -2*(var(49)>0) +1*(enemy,numproj > 0) -2*(((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )<25)-2*(gametime%5=0)    ;拉开距离      -5.5
+ignorehitpause = 1
+persistent = 0
+
+[State 0, VelSet]
+type = VelMul
+trigger1 = vel x != [-0.25,0.25]
+x = 0.95 -0.1*((EnemyNear(var(55)),pos x - pos x)*facing  > 85) -0.1*((EnemyNear(var(55)),pos x - pos x)*facing  > 115)  - 0.3*((EnemyNear(var(55)),pos x - pos x)*facing  <0)
+
+
+
+
+[state a]
+type = lifeadd        ;模拟 减血
+triggerall = 1
+trigger1= time = 1
+value = -12  + ceil(1.2*fvar(22))  ;-0.001*lifemax  ; -0.005
+absolute = 1
+kill = 0
+ignorehitpause=1
+persistent = 0
+
+
+
+[State -2, Pause]
+type = Pause
+;trigger1 = var(59) > 0
+trigger1 = numexplod(16349)=0   ; ||   1      ;盾防间隔控制用
+trigger1 = time = 1
+;trigger1 = (var(49) = [2,5]) && !Enemy,HitDefAttr = SCA,AT
+;trigger1 = p2bodydist x < 100
+;trigger1 = (var(49) > 1  && p2bodydist x < 100   )   ;虚假的特效
+time = 3     +1*(var(49)>0)    -1*(enemy,numproj ||  (EnemyNear,time - EnemyNear,animtime < 25)   )
+;movetime = 5
+ignorehitpause = 1
+;persistent =
+
+
+
+[State -2, 1]
+type = PlaySnd
+trigger1 = numexplod(16349)=0       ;盾防间隔控制用
+trigger1 = time = 1
+value = s122,0 +(random % 3)
+channel = 1
+voulme = 440
+;lowpriority = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+;-----------------------ADD     黑圈
+[State 2001]
+type = Explod
+trigger1 = numexplod(16349)=0       ;盾防间隔控制用
+trigger1 = time = 1
+anim = 8233              ;
+pos = -5+ random%10,-65+ random%10
+;scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8233                ;
+bindtime = -1
+sprpriority = -3
+;accel = 0.2,0
+;vel = 2.2,0
+;ontop = 1
+supermovetime = 99999
+pausemovetime = 99999
+removeongethit = 1
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+;-----------------------ADD     紫圈
+[State 2001]
+type = Explod
+trigger1 = numexplod(16349)=0         ;盾防间隔控制用
+trigger1 = time = 1
+anim = 6349              ;
+pos = -5+ random%10,-65+ random%10
+scale = 0.45+ 0.02*(random%5),0.45+ 0.02*(random%5)
+postype = P1
+ownpal = 1
+id = 16349                 ;
+bindtime = -1
+sprpriority = 3;15
+;accel = 0.2,0
+;vel = 2.2,0
+;ontop = 1
+supermovetime = 99999
+pausemovetime = 99999
+removeongethit = 1
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+
+[State 210, 5]
+type = ChangeState                                 ;-1*((EnemyNear(var(55)),pos x - pos x)*facing< 50)
+trigger1 = animtime >= 0 -1*(fvar(22)>=3) -1*(fvar(22)>=5)  -2*(var(49)=0) -1*(random%2=0)-1*(random%3=0)-1*(random%5=0);避免重复套路
+value = 1708  + 1*(anim = [1705,1706])              ;进入结尾的时间
+ctrl = 0
+
+
+
+
+
+
+;---------------------------------------------------------------------------
+;盾防 结束
+[Statedef 1708]
+type    = S
+movetype= I
+physics = S
+ctrl = 0
+anim = 1708
+velset = 0,0
+sprpriority = 1
+;facep2 = 1
+
+;----------------------   起盾     + 消去 盾特效
+[State -2]
+type = Explod
+triggerall = 1
+trigger1 = animelem = 1
+;trigger1 = numExplod(1721) =0
+anim = 1721     ;
+id = 1721
+pos = -20,-60
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+bindtime = -1
+;removetime = 20
+sprpriority = 3
+;ontop = 1
+removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = 1
+y = 0
+IgnoreHitPause = 1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = ,AA,AP
+time = ceil(0.5*fvar(22))
+IgnoreHitPause = 1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) > 25
+value2 = SCA
+time = ceil(0.5*fvar(22))
+IgnoreHitPause = 1
+
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+Triggerall = AnimTime = 0
+
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear,StateType != L
+triggerall = fvar(19)= 0
+triggerall = fvar(16)= 0
+triggerall = var(17)= 0
+Triggerall = EnemyNear(var(55)),stateno >= 200
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 55
+Triggerall = power >= 2000
+
+Trigger1 = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+Trigger1 = fvar(18) = 1
+;Trigger1 = var(49) >0
+
+value = 2100 + (800-2100)*(random % 3 !=0 && var(20) != 3 && ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 30)
+ignorehitpause = 1
+
+
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+Triggerall = AnimTime = 0
+
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)    ;ai
+triggerall = statetype != A
+triggerall = EnemyNear,StateType != L
+triggerall = fvar(19)= 0
+triggerall = fvar(16)= 0
+triggerall = var(17)= 0
+Triggerall = EnemyNear(var(55)),stateno >= 200
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 330
+Triggerall = power >= 2000
+
+Trigger1 = numhelper(2350)= 0 && numhelper(2150)= 0   && numhelper(2650)= 0 ; ----------- ----cooldown
+Trigger1 = fvar(18) = 2
+;Trigger1 = var(49) >0
+
+value = 2300 + (2600-2300)*(random % 2=0 && ( ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) < 55) )
+ignorehitpause = 1
+
+
+
+
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;盾防 结束
+[Statedef 1709]
+type    = S
+movetype= I
+physics = S
+ctrl = 0
+anim = 1709
+velset = 0,0
+sprpriority = 1
+;facep2 = 1
+
+;----------------------   起盾     + 消去 盾特效
+[State -2]
+type = Explod
+triggerall = 1
+trigger1 = animelem = 1
+;trigger1 = numExplod(1721) =0
+anim = 1721     ;
+id = 1721
+pos = -20,-60
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+bindtime = -1
+;removetime = 20
+sprpriority = 3
+;ontop = 1
+removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = 1
+y = 0
+IgnoreHitPause = 1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = ,AA,AP
+time = ceil(0.5*fvar(22))
+IgnoreHitPause = 1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) > 25
+value2 = SCA
+time = ceil(0.5*fvar(22))
+IgnoreHitPause = 1
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+Triggerall = AnimTime = 0
+
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear,StateType != L
+triggerall = fvar(19)= 0
+triggerall = fvar(16)= 0
+triggerall = var(17)= 0
+Triggerall = EnemyNear(var(55)),stateno >= 200
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 55
+Triggerall = power >= 2000
+
+Trigger1 = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+Trigger1 = fvar(18) = 2
+Trigger1 = var(49) >0
+
+value = 2100 + (1000-2100)*(random % 2=0 && helper(32000),var(31)=0 )  ; ;升龙cd  裸凹时限制几率
+ignorehitpause = 1
+
+
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+Triggerall = AnimTime = 0
+
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear,StateType != L
+triggerall = fvar(19)= 0
+triggerall = fvar(16)= 0
+triggerall = var(17)= 0
+Triggerall = EnemyNear(var(55)),stateno >= 200
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 330
+Triggerall = power >= 2000
+
+Trigger1 = numhelper(2350)= 0 && numhelper(2150)= 0   && numhelper(2650)= 0 ; ----------- ----cooldown
+Trigger1 = fvar(18) = 2
+;Trigger1 = var(49) >0
+
+value = 2300 + (2600-2300)*(random % 2=0 && ( ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) < 55) )
+ignorehitpause = 1
+
+
+
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;超必殺技
+;---------------------------------------------------------------------------
+
+;---------------------------------------------------------------------------
+;空中  大宝剑
+[Statedef 2000]
+type    = A
+movetype= A
+physics = N
+juggle  = 1
+poweradd= 0
+ctrl = 0
+anim = 2000
+sprpriority = 3
+velset = 0,0
+
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype = A
+;triggerall = random < (0.4+0.1*fvar(22))*(111 +444*(EnemyNear(var(55)),facing = facing)+ 555*(var(20) = 3)+ 555*(var(20) = 3 && backedgedist < 25)) ;+111* (life < 0.85*lifemax)+222* (life < 0.35*lifemax)
+triggerall = fvar(19)= 0
+
+trigger1 = helper(32000),var(39)=0  ;   710-----cooldown
+trigger1 =  Time = 0
+trigger1 = helper(32000),var(21)> 0            ; 2000---- not`cooldown    立回用 三代IPONE
+
+value = 710  ;+1*((backedgedist > 55  && random % 3 != 0 )|| (backedgedist <= 55  && random % 3 = 0 )  )
+ignorehitpause = 1
+
+
+
+
+[State 0, Turn]
+type = Turn
+trigger1 = var(59) > 0
+trigger1 =  time = 0
+trigger1 =     (  (EnemyNear(var(55)),pos x - pos x)*facing  )    < 0
+ignorehitpause = 1
+persistent = 0
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = frontedgedist < 45
+trigger1 = animelem = 2
+edge = 30,5
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = animelem = 14
+edge = 19,19
+
+
+
+
+[State 6100, Explod]               ; 立绘
+type = Explod
+trigger1 = 0
+trigger1 = AnimElemTime(2) = 0
+anim = 42000
+id = 42000
+postype = Back
+scale = 0.5,0.5
+pos = 160,90
+facing = 1
+bindtime = -1
+removetime = -2
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+sprpriority = 1;-2
+
+
+
+
+[State 6100, Explod]               ; 立绘
+type = Explod
+trigger1 = 1
+trigger1 = time = 1
+anim = 42000
+id = 42000
+postype = back
+scale = 0.5,0.5
+pos = 160,80
+facing = 1
+bindtime = -1
+removetime = -2
+;ontop = 1
+ownpal = 1
+removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+persistent = 0
+sprpriority = -2
+
+
+
+
+[State 0]                             ;----速度线  6000
+type = Explod
+trigger1 = time = 1
+anim = 6000
+id = 6000
+postype = back
+pos = 160,120
+;removetime = 725
+scale = 0.5,0.5
+sprpriority = -50
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 = AnimElem = 9
+value = 500,4
+
+
+
+
+
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = ifelse(power>=2000,-2000,(-1)*(power-1))
+ignorehitpause = 1
+persistent = 0
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = animelemtime(14)< 2
+value = SCA
+time = 1 + ceil(0.5*fvar(22))
+ignorehitpause =  1
+
+
+
+
+
+;------------------------------------------------------------------
+
+[State 810, ];某些射程很近的技能  AttackDist 修正
+type = AttackDist
+trigger1 = 1
+value = 250
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+triggerall = numhelper(2450)= 0 && numhelper(2451)= 0
+trigger1 = animelem = 2
+value = 9100,8 + (random % 2)
+;channel = 0
+voulme = 511
+channel = 10
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, VarAdd]
+type = Varset
+trigger1 = var(31) =0
+trigger1 = animelem = 2
+v = 31
+value = 99
+ignorehitpause = 1
+;persistent =
+
+
+[State 6000, SuperPause]
+type = SuperPause
+;triggerall = numhelper(2450)= 0 && numhelper(2451)= 0        ;狂三数量为0
+trigger1 =  time = 1
+time = 45
+movetime = 45
+anim = -1
+sound = s8000,30  +1*( numhelper(2450)= 0 && numhelper(2451)= 0)
+darken = 120
+persistent = 0
+
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = time = 0
+x = -1
+y = -0.5
+       ;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 7
+x = 0
+y = 0
+
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = animelem = 9
+x = -1.5
+y = -2.5
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = animelemtime(10) > 0
+;x = -1
+y = 0.5 ; 0.5
+
+
+[State 0, Helper]                ;剑身 碎片   2003
+type = Helper
+trigger1 =  animelemtime(14) = 0
+helpertype = normal ;player
+;name =
+ID = 2003
+stateno = 2003
+pos = 20,0
+postype = p1    ;p2,front,back,left,right
+facing = 1
+keyctrl = 0
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+;size.xscale (float)
+;size.yscale (float)
+;size.ground.back (int)
+;size.ground.front (int)
+;size.air.back (int)
+;size.air.front (int)
+;size.height (int)
+;size.proj.doscale (int)
+;size.head.pos (int,int)
+;size.mid.pos (int,int)
+;size.shadowoffset (int)
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 =  0
+trigger1 =  animelem = 16
+value = 1
+ignorehitpause = 1
+;persistent =
+
+
+[State 605, ChangeState]
+type = ChangeState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y > 0;-22;0
+value = 52
+ctrl = 0
+ignorehitpause = 1
+
+
+
+;---------------------------------------------------------------------------
+; Jump Land
+[Statedef 2001]
+type    = S
+physics = S
+ctrl = 0
+anim = 47
+
+;------------------------------------------------------------------
+[State -2]           ;落地时 2p被击  则   自身短暂无敌
+type = Nothitby
+Triggerall = time = 0
+Trigger1 = enemynear, movetype = H
+Trigger2 = fvar(22)  >= 5
+value = SCA
+time = 4
+
+;-------------------------------------------------
+
+
+[State -2]                      ;盾防    防御性能
+type = HitOverride
+triggerall = 1                           ; on/off
+Triggerall = fvar(22)>=5                ;狂中
+;Triggerall = palno = [10,12]        ;最高时允许
+triggerall = var(59) > 0                 ; for ai
+triggerall =  !ishelper && alive && RoundState = 2
+;triggerall =  !Enemy,HitDefAttr = SCA,AT
+;triggerall = helper(32000),var(39)=0  ||     helper(32000),var(38)=0   ;cooldown
+triggerall =  time >= 0  &&  animtime <= -3 -5*(palno=[7,9])
+Trigger1 = Enemy,numproj     ||      (EnemyNear(var(55)),pos x - pos x)*facing > 200    ||  EnemyNear(var(55)),vel x > 11
+
+
+attr = SCA,AA,AP;,AT
+stateno = 1701    ;  + (750-1701)*(power >= 1000 && random < 25)        ;防止无限循环
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+;-----------------------------------------------------------------------------------------------------------------
+;-----------------------------------------------------------------------------------------------------------------
+
+
+
+
+[State 52, 1]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 52, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+
+[State 350, VelMul]
+type = VelMul
+trigger1 = Time % 2 = 0
+;trigger1 = Vel X > 0
+x = 0.8
+
+[State 52, 3]                   ;控制权
+type = CtrlSet
+trigger1 = Time = 12   - 1*(fvar(22)>=3) - 1*(fvar(22)>=5)
+value = 1
+
+[State 52, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+ignorehitpause = 1
+
+
+;---------------------------------------------------------------------------
+;\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+;---------------------------------------------------------------------------
+;-------------【添加 helper】 ------------剑身 碎片 落地 爆炸！------
+
+[Statedef 2003]
+type = A
+ctrl = 0
+anim = 2003
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 4
+
+
+ ;----------- 【添加Helper】 --------  当身 增加攻击面
+[state a]
+type = Helper
+;triggerall = 0
+trigger1 = root,fvar(22)>=5
+trigger1 = NumHelper(2109) = 0           ;本身不存在
+trigger1 = animelemtime(1) > 0  && animelemtime(3) < 0
+;trigger1 = fvar(22)>=3
+trigger1 =(enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front) < 225
+trigger1 = p2bodydist y = [-45,45]
+sprpriority = 2
+pos = 10, 20
+postype = p1
+stateno = 2109
+id = 2109
+helpertype = normal
+pausemovetime = 9999
+supermovetime = 9999
+keyctrl = 0
+ownpal = 1
+IgnoreHitPause = 1
+;Persistent = 0
+
+
+
+[state 300]
+type = Posset
+trigger1 = time = 0
+;X = Root,Pos X ;+ 120*(root,facing)
+Y = 0 + 0.1*(100+Root,Pos Y)*(Root,Pos Y > -100)
+
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 = time = 1 ;AnimElem = 9
+value = 8000,16
+
+
+;-----------------------ADD        碎屏
+[State 0]
+type = Explod
+;trigger1 = helper(2450),numexplod(7500)>0
+trigger1 =root,numhelper(2451)>0        ;用 2451 因为2451不计cooldown
+trigger1 = time  = 0
+anim = 7501
+id = 7501
+postype = back
+pos = 160,120
+scale = 0.9,0.6
+sprpriority = -50
+supermovetime = -1
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+;-----------------------ADD        紫色爆炸
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = time = 1
+anim = 2008         ;
+pos = 120,0
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 2008            ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        残留火焰
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = time = 1
+anim = 2009         ;
+pos = 120,-40
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 2009             ;
+bindtime = 1
+sprpriority = -4
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =root,numhelper(2451)>0        ;用 2451 因为2451不计cooldown
+trigger1 = time = 0 ;AnimElem = 9
+value = 8000,10
+ignorehitpause = 1
+persistent = 0
+
+
+
+;-----------------------ADD        尘土
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8653        ;
+pos = -5,10
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8653             ;
+bindtime = 1
+facing = -1
+sprpriority = 5
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD       尘土    黑影
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8654         ;
+pos = -5,11
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8654             ;
+bindtime = 1
+facing = -1
+sprpriority = -5
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD        尘土
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8653        ;
+pos = 255,10
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8653             ;
+bindtime = 1
+sprpriority = 5
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD       尘土    黑影
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8654         ;
+pos = 255,11
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8654             ;
+bindtime = 1
+sprpriority = -4
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+;-----------------------ADD        尘土
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8663        ;
+pos = 111,10
+scale = 0.6,0.6
+postype = P1
+ownpal = 1
+id = 8653             ;
+bindtime = 1
+sprpriority = 5
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD       尘土    黑影
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8664         ;
+pos = 111,11
+scale = 0.6,0.6
+postype = P1
+ownpal = 1
+id = 8654             ;
+bindtime = 1
+sprpriority = 4
+;removetime = 30
+;velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD        刀光  黑影   圆黑底
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8656         ;
+pos = 115,5
+scale = 2,1
+postype = P1
+ownpal = 1
+id = 8656             ;
+bindtime = 1
+sprpriority = -5
+removetime = 34
+velocity = 1,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 310, PlaySnd]
+type = PlaySnd
+trigger1 = AnimElem = 1
+value = s8000,6
+;channel = 1
+ignorehitpause = 1
+
+[state a]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+;---------------------
+[state a]
+type = Trans
+trigger1 = 0;1
+trans = addalpha
+alpha = 256,256
+
+[state a]
+type = angledraw
+trigger1 = 0
+scale = 0.5,0.5;0.75,0.75
+
+[State 620, Projectile]                     ;第一击
+type = Projectile
+trigger1 = animelem = 1 ||animelem = 2
+attr = A, NP
+damage = ceil(40+8*root,fvar(22) +(0.3+0.3*(life<0.5*lifemax)+0.4*(numhelper(2450)=0))*(enemynear,GetHitVar(hitcount)) )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+priority = 3, Hit
+animtype  = hard
+hitflag = MAF
+guardflag = H ;MA
+getpower = 50+5*root,fvar(22),30
+pausetime = 11,18
+sparkno =  s-1
+sparkxy = 120+random%20 ,-10-random%20
+hitsound   = s450,0
+guard.sparkno = s-1
+guardsound = s122,0
+ground.type = low
+ground.slidetime = 17+ root,fvar(22)
+ground.hittime  =  17+ root,fvar(22)
+ground.velocity = -2.7 ,11
+air.velocity = -1.1,11
+fall = 1
+fall.recovertime = 120
+ID = 2004
+nochainID = 9999
+guard.hittime = 16 + root,fvar(22)
+guard.slidetime = 16 + root,fvar(22)
+guard.velocity = -2.5
+yaccel = 0.450
+kill = 0
+mindist = -999,-55
+maxdist = 999,55
+;---------------------------
+envshake.time = 12
+envshake.ampl = 10
+envshake.freq = 60
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2004
+projanim = 2004
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 6;31
+velocity = 0,0;4.5+1.5*(fvar(22)<5),4.5+1.5*(fvar(22)<5)     ; 弹道
+;accel = 0.03,-0.11                                 ; 弹道
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 0
+pausemovetime = 0
+;p2stateno = 3261
+
+
+[State 620, Projectile]       ; 对 霸体 专用
+type = Projectile
+trigger1 = 1
+trigger1 = animelemtime(2)= 2 ||animelemtime(2)= 3  ||animelemtime(2)=4
+attr = A, NP
+damage = ceil(35+7*root,fvar(22) +(0.3+0.3*(life<0.5*lifemax)+0.4*(numhelper(2450)=0))*(enemynear,GetHitVar(hitcount)))*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+priority = 3, Hit
+animtype  = hard
+hitflag = MA;F         因为没有F
+guardflag = H
+getpower = 50+5*root,fvar(22),30
+pausetime = 11,18
+sparkno =  s-1
+sparkxy = 120+random%20 ,-10-random%20
+hitsound   = s450,0
+guard.sparkno = s-1
+guardsound = s122,0
+ground.type = low
+ground.slidetime = 17+ root,fvar(22)
+ground.hittime  =  17+ root,fvar(22)
+ground.velocity = -2.7 ,11
+air.velocity = -1.1,11
+fall = 1
+fall.recovertime = 120
+ID = 2006
+nochainID = 9999
+guard.hittime = 16 + root,fvar(22)
+guard.slidetime = 16 + root,fvar(22)
+guard.velocity = -2.5
+yaccel = 0.450
+kill = 0
+mindist = -999,-55
+maxdist = 999,55
+;-----------color change-------------
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2006
+projanim = 2004
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 6;31
+velocity = 0,0;4.5+1.5*(fvar(22)<5),4.5+1.5*(fvar(22)<5)     ; 弹道
+;accel = 0.03,-0.11                                 ; 弹道
+remvelocity = 0,0
+projhits = 1   +2
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 0
+pausemovetime = 0
+;p2stateno = 3261
+
+
+[State 620, Projectile]               ;最后一击        f 2003
+type = Projectile
+trigger1 = animelem = 3
+attr = A, NP
+damage = 80+180*(root,palno>=10 &&((root,life/root,lifemax)<0.33) && ((EnemyNear,life/EnemyNear,lifemax)<0.33)),5
+priority = 3, Hit
+animtype  = hard
+hitflag = MAF
+guardflag = H
+getpower = 50+5*root,fvar(22),30
+pausetime = 11,18
+sparkno =  s-1
+sparkxy =  120+random%20 ,-10-random%20
+hitsound   = s450,0
+guard.sparkno = s-1
+guardsound = s122,0
+ground.type = low
+ground.slidetime = 17+ root,fvar(22)
+ground.hittime  =  17+ root,fvar(22)
+ground.velocity = -2.7 ,22
+air.velocity = -1.1,22
+fall = 1
+fall.recovertime = 120
+ID = 2005
+nochainID = 9999
+guard.hittime = 16 + root,fvar(22)
+guard.slidetime = 16 + root,fvar(22)
+guard.velocity = -2.5
+yaccel = 0.450
+;kill = 0
+mindist = -999,-55
+maxdist = 999,-35
+;---------------------------
+envshake.time = 12
+envshake.ampl = 10
+envshake.freq = 60
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2005
+projanim = 2004
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 12;16
+velocity = 0,0;4.5+1.5*(fvar(22)<5),4.5+1.5*(fvar(22)<5)     ; 弹道
+;accel = 0.03,-0.11                                 ; 弹道
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 0
+pausemovetime = 0
+fall.damage=(50+(0.02+0.02*((root,life/root,lifemax)<0.6)+0.02*((root,life/root,lifemax)<0.3))*enemynear,lifemax)*(0.2+0.1*(root,fvar(22))+0.2*(numhelper(2450)=0||(root,life/root,lifemax)<0.5))*(0.1+0.9*(root,var(57)=0))
+;p2stateno = 3266
+
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelem = 5
+;trigger1 = animelemtime(40)>0
+statetype = A      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = N         ;A,C,S,N
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = time > 25  +60
+ignorehitpause = 1
+
+
+
+
+;======================================   ;======================================
+;======================================;======================================
+;---------------------------------------------------------------------------
+; 冲拳
+[Statedef 2200]
+type    = S
+movetype= A
+physics =  S
+juggle  = 1
+ctrl = 0
+anim = 2200    +1*(var(59)>0) ; 防止有些人物 受击框不规范
+velset = 0,0
+sprpriority = 3  ;  for #2650
+facep2 = 0+1*(var(59)>0)
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+triggerall = 1
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear(var(55)),pos Y > -65
+triggerall = power >= 2000
+triggerall = fvar(19)> 0
+triggerall =  numhelper(2450)= 0   ;无 狂三
+triggerall =  Time = 0
+
+trigger1 = random = [100,250]
+
+trigger2 =  helper(32000),var(22)>0   ;刚刚用过 冲拳
+trigger2 = random = [600,850]
+
+value = 2400
+ignorehitpause = 1
+;---------------------------------------------------------------------------
+
+
+
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = frontedgedist < 40
+trigger1 = animelem = 1
+edge = 10,20
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = animelem = 23
+edge = 20,20
+
+[state a]                               ;小心冲 过头
+type = velmul
+trigger1 = frontedgedist < 50
+x = 0.5
+
+
+
+[State 200, 5]        ;voice  真受不了
+type = PlaySnd
+triggerall = alive && (!ishelper)
+triggerall = numexplod(2218) >0
+
+trigger1 =  Roundstate = 2
+trigger1 = animelemtime(21)= 0;7
+
+trigger2 =  Roundstate != 2
+trigger2 = animelemtime(23)= 0;7
+
+value = 2218,0
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD           游戏机 + 三人
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = movehit
+trigger1 = numexplod(2218)=0
+trigger1 = animelemtime(12) < 0;7
+anim = 2218          ;
+pos = -5,-5
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2218                ;
+bindtime = 1
+;vel = 0.7,0.02
+;accel = -0.01,0
+sprpriority = -2
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+;-----------------------ADD           游戏机 01
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = movehit
+trigger1 = numexplod(2210)=0
+trigger1 = animelemtime(12) < 0;7
+anim = 2210          ;
+pos = 40,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2210                ;
+bindtime = 1
+vel = 0.7,0.02
+accel = -0.01,0
+sprpriority = 2
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+;-----------------------ADD           游戏机 02
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = numexplod(2210)>0  ;拥有第一台
+trigger1 = movehit
+trigger1 = numexplod(2211)=0
+trigger1 = animelemtime(12) > 0;7
+anim = 2211          ;
+pos = 60,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2211                ;
+bindtime = 1
+vel = 1.2,0.02
+accel = -0.02,0
+sprpriority = 2
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+;-----------------------ADD           游戏机 01  白烟
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = movehit
+trigger1 = numexplod(2213)=0
+trigger1 = animelemtime(12) < 0;7
+anim = 2213          ;
+pos = 30,0
+scale = 0.75,0.75
+postype = P1
+ownpal = 1
+id = 2213               ;
+bindtime = 1
+;vel = 0.8,0
+;accel = -0.01,0
+sprpriority = 5
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD           游戏机 02   白烟
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = numexplod(2210)>0  ;拥有第一台
+trigger1 = movehit
+trigger1 = numexplod(2213)=0
+trigger1 = animelemtime(12) > 0;7
+anim = 2213          ;
+pos = 50,0
+scale = 0.75,0.75
+postype = P1
+ownpal = 1
+id = 2213                ;
+bindtime = 1
+;vel = 1.2,0
+;accel = -0.02,0
+sprpriority = 5
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD           游戏机 01 火花
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = movehit
+trigger1 = numexplod(7006)=0
+trigger1 = animelemtime(12) < 0;7
+anim = 7006        ;
+pos = 45,-75
+scale = 0.65,0.65
+postype = P1
+ownpal = 1
+id = 7006               ;
+bindtime = 1
+vel = 0,0
+accel = 0,0
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD           游戏机 02 火花
+[State 2001]
+type = Explod
+triggerall = numhelper(2650)= 0
+trigger1 = numexplod(2210)>0  ;拥有第一台
+trigger1 = movehit
+trigger1 = numexplod(7006)=0
+trigger1 = animelemtime(12) > 0;7
+anim = 7006         ;
+pos = 75,-55
+scale = 0.65,0.65
+postype = P1
+ownpal = 1
+id = 7006                ;
+bindtime = 1
+vel = 0,0
+accel = 0,0
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+[State 200, 5]                               ; 游戏机 第1台
+type = PlaySnd
+triggerall = numhelper(2650)= 0
+trigger1 = movehit
+trigger1 = animelemtime(12) < 0;7
+value = 8000,10
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 200, 5]
+type = PlaySnd
+triggerall = numhelper(2650)= 0                 ; 游戏机 第2台
+trigger1 = numexplod(2210)>0  ;拥有第一台
+trigger1 = movehit
+trigger1 = animelemtime(12) > 0;7
+value = 8000,10
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+[State 6100, Explod]               ; 立绘
+type = Explod
+trigger1 = time = 1
+anim = 42000
+id = 42000
+postype = back
+scale = 0.5,0.5
+pos = 160,90
+facing = -1
+bindtime = -1
+removetime = -2
+ownpal = 1
+;ontop = 1
+removeongethit = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+persistent = 0
+sprpriority = -2
+
+
+
+
+;-----------------------ADD          移动产生火焰特效
+[State 2001]
+type = Explod
+trigger1 = animelemtime(6) = 0;7
+anim = 2208        ;
+pos = 15,-5
+scale = 0.75,0.5
+postype = P1
+ownpal = 1
+id =  2208               ;
+bindtime = 1
+sprpriority = 4
+vel = -0.5,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD           移动产生火焰特效
+[State 2001]
+type = Explod
+trigger1 = animelemtime(11) = 0;7
+anim = 2208        ;
+pos = 15,-5
+scale = 0.75,0.5
+postype = P1
+ownpal = 1
+id =  2208               ;
+bindtime = 1
+sprpriority = 4
+vel = -0.5,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+;-----------------------ADD            爆豆前景
+[State 2001]
+type = Explod
+trigger1 = animelemtime(3) = 0;7
+anim = 6001        ;
+pos = -17,-87
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 6001            ;
+bindtime = -1
+sprpriority = 5
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0]                             ;----速度线  6000
+type = Explod
+trigger1 = time = 1
+anim = 6000
+id = 6000
+postype = P1
+pos = 0,-90
+;removetime = 725
+scale = 0.5,0.5
+sprpriority = -50
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 0]                             ;----速度线 黑底
+type = Explod
+trigger1 = time = 1
+anim = 7502
+id = 7502
+postype = back
+pos = 160,120
+removetime = 38
+scale = 9,6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+;---------------------[火花]       爆炸
+[state a];
+type = Helper
+trigger1 = animelem = 8 ; animelemtime(11)>0
+id = 7007
+;name = "hit"
+pos = 25, -110 ;- 0.5*(p2dist Y)
+postype = p1
+stateno = 7007
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 0
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = animelem = 8 ; animelemtime(11)>0
+anim = 8233       ;
+pos = 25, -110 ;- 0.5*(p2dist Y)
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = animelem = 8 ; animelemtime(11)>0
+anim = 8233       ;
+pos = 25, -110 ;- 0.5*(p2dist Y)
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+;---------------------[火花]       爆炸
+[state a];
+type = Helper
+trigger1 = animelem = 13 ; animelemtime(11)>0
+id = 7007
+;name = "hit"
+pos = 70, -85 ;- 0.5*(p2dist Y)
+postype = p1
+stateno = 7007
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 0
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = animelem = 13; animelemtime(11)>0
+anim = 8233       ;
+pos = 70, -85 ;- 0.5*(p2dist Y)
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = animelem = 13 ; animelemtime(11)>0
+anim = 8233       ;
+pos = 70, -85 ;- 0.5*(p2dist Y)
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+
+[State 810, ];某些射程很近的技能  AttackDist 修正
+type = AttackDist
+trigger1 = 1
+value = 200
+
+
+[State 2800, 1] ;Turn if not facing opponent
+type = Turn
+trigger1 = 0
+trigger1 = Time = 0
+trigger1 = (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+
+
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+triggerall = numhelper(2450)= 0 && numhelper(2451)= 0
+trigger1 = animelem = 2
+value = 9200,4 ;   9000,2 ;
+;channel = 0
+voulme = 511
+channel = 10
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, VarAdd]
+type = Varset
+trigger1 = var(31) =0
+trigger1 = animelem = 2
+v = 31
+value = 99
+ignorehitpause = 1
+;persistent =
+
+
+
+
+
+[State 1];
+type = NotHitBy
+trigger1 =  animelemtime(21)<0
+trigger1 =  movehit
+trigger1 =  fvar(19)>0
+value2 = SCA
+time = 1
+
+[State 1]
+type = NotHitBy
+trigger1 =  animelemtime(8)<3
+value = SCA
+time = 1
+
+
+
+
+
+
+[State 2000, 巆憸]                      ; 幻影拖尾
+type = AfterImage
+trigger1 = time = 0
+;trigger1 = fvar(22) >= 3
+time = 110
+trans = add
+;framegap = 5
+length = 20
+palbright = 8,8,8
+palcontrast = 150,50,150
+palpostbright = 0,0,0
+paladd = 11,11,11
+;palmul = 1,1,1
+ignorehitpause = 1
+
+
+[State 6000, SuperPause]
+type = SuperPause
+trigger1 =  animelem = 2
+time = 48         ; 54 - 3
+movetime = 48
+poweradd= ifelse(power >=1000,- 1000,1-1*power)      ;电脑控制时 不足1000时
+anim = -1
+sound = s8000,30
+darken = 180
+persistent = 0
+
+
+
+
+
+[State 1020, 4]
+type = EnvShake
+trigger1 = 1
+trigger1 =  animelem = 8 ; ||   animelem = 12
+time = 15
+ampl = 10
+freq = 60
+phase = 95
+
+
+
+
+[State 600, 2]
+type = HitDef
+;trigger1 = fvar(22)>=3
+trigger1 = animelem = 8
+attr = S, HA
+animtype = hard
+damage    = 20*(1+0.1*fvar(22))+20*(life<0.85*lifemax && fvar(22)>=5)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),40
+priority = 3, Hit
+getpower = 250,50
+hitflag = MAF
+guardflag = MA
+pausetime = 22,33
+sparkno = s-1
+sparkxy = -25-(random%10),-64-(random%10)
+hitsound   = s490,0
+guard.sparkno = s7010
+guardsound = s121,0
+ground.type = high
+ground.slidetime = 25
+ground.hittime  = 25
+guard.hittime = 20
+guard.slidetime = 20
+
+ground.velocity = -4
+guard.velocity = -3
+air.velocity = -3,-2
+
+mindist = 33,-999
+maxdist = 999,999
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------color change-------------
+yaccel = 0.45
+fall = 0
+air.fall = 1
+fall.recover = 0
+ID = 2200
+kill = 0
+
+
+[State 20] ;僸僢僩帪偺憡庤摦嶌
+type = targetState
+trigger1 = movehit && NumTarget(2200)
+value = 3606
+ctrl = 0
+IgnoreHitPause = 1
+Persistent     = 0
+
+[state a]
+type = targetbind ; bindtotarget
+trigger1 = animelemtime(12)< 0
+trigger1 = movehit && NumTarget(2200)
+pos = 31,0
+IgnoreHitPause = 1
+Persistent     = 0
+
+
+[State 600, 2]
+type = HitDef
+trigger1 = animelem = 13
+attr = S, HA
+animtype = hard
+damage    = 20*(1+0.1*fvar(22))+20*(life<0.85*lifemax && fvar(22)>=5)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),20
+priority = 3, Hit
+getpower = 250,50
+hitflag = MAF
+guardflag = MA
+pausetime = 17,19
+sparkno = s-1
+sparkxy = -35-(random%10),-74-(random%10)
+hitsound   = s490,0
+guard.sparkno = s7010
+guardsound = s121,0
+ground.type = low
+
+ground.slidetime = 25
+ground.hittime  = 25
+guard.hittime = 15
+guard.slidetime = 15
+
+
+ground.velocity = -12
+guard.velocity = -6
+air.velocity = -6,-2
+
+mindist = 33,-999
+maxdist = 999,999
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------color change-------------
+yaccel = 0.45
+fall = 1
+air.fall = 1
+fall.recover = 0
+ID = 2201
+;---------------------------
+envshake.time = 12
+envshake.ampl = 10
+envshake.freq = 60
+
+
+[State 20] ;    ;f 2200   第二拳  带入
+type = targetState
+trigger1 = movehit && NumTarget(2201)
+value = 3607  +1*(    palno>=10 && (life<(lifemax*0.25)) && (EnemyNear,life < (EnemyNear,lifemax * 0.25)  ) )
+ctrl = 0
+IgnoreHitPause = 1
+Persistent     = 0
+
+
+[state a]
+type = targetbind ; bindtotarget
+trigger1 = animelemtime(12)> 0
+trigger1 = movehit && NumTarget(2201)
+pos = 60,0
+IgnoreHitPause = 1
+Persistent     = 0
+
+;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 6
+x = 24
+
+;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 8
+x = 3
+
+
+[state a]
+type = veladd
+trigger1 = animelem = 11
+x = 6; 14
+;--------------------速度
+
+
+
+[state a]
+type = velmul
+trigger1 = vel x != [-0.5,0.5]
+x = 0.9-0.2*( (EnemyNear(var(55)),pos x - pos x)*facing  = [-5,50] )
+
+
+
+;--------------------速度            ;反作用力
+[state a]
+type = veladd
+trigger1 =  movecontact
+trigger1 = animelem = 20
+x = -9    -6*(movehit >0)
+ignorehitpause=1
+Persistent     = 0
+
+
+;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 8
+x = 0
+
+;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 13
+x = 0
+
+;--------------------速度
+[state a]
+type = velset
+trigger1 = animelem = 23
+x = 0
+
+
+[State 200, 5]         ;wind
+type = PlaySnd
+trigger1 = AnimElem = 6    || AnimElem = 11
+value = 8000, 18
+
+[State 200, 5]         ;brust
+type = PlaySnd
+trigger1 = AnimElem = 8    || AnimElem = 13
+value = 8000, 12
+
+
+[State 200, 1];               ;backwave
+type = PlaySnd
+trigger1 = movecontact
+trigger1 = animelemtime(13)>0
+value = 8000, 13
+ignorehitpause=1
+Persistent     = 0
+
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+ignorehitpause=1
+
+;======================================
+
+
+;2200后 敌人的状态3606
+[Statedef 3606]
+type    = S
+movetype= H
+physics = S;N
+velset = 0,0
+sprpriority = -2
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = -(0.05+0.01*(enemynear,palno>=4) +0.01*(enemynear,palno>=7) +0.02*(enemynear,palno>=10))*lifemax
+absolute = 1
+kill = 0
+ignorehitpause = 1
+persistent = 0
+
+
+
+[State 3606,anim]
+type = ChangeAnim2
+Trigger1 = Time = 0
+value = 5017
+Ignorehitpause = 1
+
+[State 0, Turn]
+type = Turn
+triggerall = (EnemyNear,pos x - pos x)*facing  < 0
+trigger1 = time = [0,1]
+Ignorehitpause = 1
+
+[State 700, 2];被抓取的对象 进入无敌 ，以防被队友打中 从而化解投技
+type = NotHitBy
+trigger1 = time < 35
+value = SCA
+
+
+[State 52, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+ignorehitpause = 1
+
+
+
+
+;[State 1830]
+;type = ChangeAnim2
+;Trigger1 = Time = 0
+;value = 5007
+
+
+
+
+[State 820, 1]
+type = SelfState
+trigger1 = time >= 55
+trigger1 = Alive
+value = 0
+ctrl = 1
+ignorehitpause=1
+
+[State 820, 1]
+type = SelfState
+trigger1 = time >= 55
+trigger1 = !Alive
+value = 5050
+ignorehitpause=1
+
+
+;======================================
+
+
+;2200后 敌人的状态3607
+[Statedef 3607]
+type    = S
+movetype= H
+physics = S;N
+velset = 0,0
+sprpriority = -2
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = -(0.05+0.01*(enemynear,palno>=4) +0.01*(enemynear,palno>=7) +0.02*(enemynear,palno>=10))*lifemax
+absolute = 1
+kill = 0
+ignorehitpause = 1
+persistent = 0
+
+[State 3606,anim]
+type = ChangeAnim2
+Trigger1 = Time = 0
+value = 5007
+Ignorehitpause = 1
+
+[State 0, Turn]
+type = Turn
+triggerall =  (EnemyNear,pos x - pos x)*facing  < 0
+trigger1 = time = [0,1]
+Ignorehitpause = 1
+
+[State 700, 2];被抓取的对象 进入无敌 ，以防被队友打中 从而化解投技
+type = NotHitBy
+trigger1 = time < 35
+value = SCA
+
+[State 52, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+ignorehitpause = 1
+
+
+
+;[State 820, 1]
+;type = SelfState
+;trigger1 = time >= 55
+;trigger1 = Alive
+;value = 0
+;ctrl = 1
+;ignorehitpause=1
+
+;[State 820, 1]
+;type = SelfState
+;trigger1 = time >= 55
+;trigger1 = !Alive
+;value = 5050
+;ignorehitpause=1
+
+
+[State 820, 1]
+type = Changestate
+trigger1 = time >= 23
+value = 3264
+ctrl = 0
+ignorehitpause=1
+
+
+;======================================
+
+
+;2200后 敌人的状态3608     (3607的伤害提升版)
+[Statedef 3608]
+type    = S
+movetype= H
+physics = S;N
+velset = 0,0
+sprpriority = -2
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = -0.18*lifemax   ; -0.22
+absolute = 1
+kill = 0
+ignorehitpause = 1
+persistent = 0
+
+[State 3606,anim]
+type = ChangeAnim2
+Trigger1 = Time = 0
+value = 5007
+Ignorehitpause = 1
+
+[State 0, Turn]
+type = Turn
+triggerall =  (EnemyNear,pos x - pos x)*facing  < 0
+trigger1 = time = [0,1]
+Ignorehitpause = 1
+
+[State 700, 2];被抓取的对象 进入无敌 ，以防被队友打中 从而化解投技
+type = NotHitBy
+trigger1 = time < 35
+value = SCA
+
+[State 52, 2]
+type = PosSet
+trigger1 = Time = 0
+y = 0
+ignorehitpause = 1
+
+
+
+;[State 820, 1]
+;type = SelfState
+;trigger1 = time >= 55
+;trigger1 = Alive
+;value = 0
+;ctrl = 1
+;ignorehitpause=1
+
+;[State 820, 1]
+;type = SelfState
+;trigger1 = time >= 55
+;trigger1 = !Alive
+;value = 5050
+;ignorehitpause=1
+
+
+[State 820, 1]
+type = Changestate
+trigger1 = time >= 23
+value = 3264
+ctrl = 0
+ignorehitpause=1
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;                        召唤  折纸  决斗指令     第一步
+
+[Statedef 2100]
+type = S
+movetype = I
+physics = S
+anim = 2100
+ctrl = 0
+;poweradd = -2000
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = random % (1+1*(helper(34000),var(56)>1800)+1*(helper(34000),var(56)>2400)  )=0  ;随时间 消除变招，硬凹
+triggerall = prevstateno != [150,159]
+triggerall =   (EnemyNear(var(55)),pos x - pos x)*facing  - 8*(EnemyNear(var(55)),vel x) > 0      ;12
+triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) - 5*(EnemyNear(var(55)),vel x)  =[10,50]
+triggerall = random < 900   ; 给予变化  防止套路
+triggerall = random <(111 +155*(life > 0.85*lifemax)+155*(life > 0.55*lifemax)+ 111*(palno <4) + 111*(palno <7) + 333*(EnemyNear(var(55)),statetype = A) )*((life>0.85*lifemax)*0.2+(life>0.55*lifemax)*0.2+(life>0.35*lifemax)*0.4+0.2)
+triggerall = fvar(19)= 0
+triggerall =  Time = 0
+trigger1 = helper(32000),var(31)=0
+
+value = 1000
+ignorehitpause = 1
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = random % (1+1*(helper(34000),var(56)>1800)+1*(helper(34000),var(56)>2400)  )=0  ;随时间 消除变招，硬凹
+triggerall = prevstateno != [150,159]
+triggerall =   (EnemyNear(var(55)),pos x - pos x)*facing  - 8*(EnemyNear(var(55)),vel x) > 0      ;12
+triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) - 5*(EnemyNear(var(55)),vel x)  =[10,50]
+triggerall = random <(111 +155*(life > 0.85*lifemax)+155*(life > 0.55*lifemax)+ 111*(palno <4) + 111*(palno <7) + 333*(EnemyNear(var(55)),statetype = A) )*((life>0.85*lifemax)*0.2+(life>0.55*lifemax)*0.2+(life>0.35*lifemax)*0.4+0.2)
+triggerall = fvar(19)= 0
+triggerall =  Time = 0
+trigger1 = helper(32000),var(26)=0
+trigger1 = (numhelper(2650)= 0  &&  power >= 1000  &&  random % (2+1*(life > 0.85*lifemax))=0 )
+
+value = 2600
+ignorehitpause = 1
+
+
+;----------------------------------------------------------------------------
+;----------------------------------------------------------------------------
+
+[State 6000, SuperPause]
+type = SuperPause
+trigger1 =  time = 8 ;- ceil(root,fvar(22))
+time = 22 ;+ ceil(root,fvar(22))
+movetime = 22 ;+ ceil(root,fvar(22))
+anim = -1
+sound = -1;s8000,30
+darken = 120
+persistent = 0
+
+
+[State 0, PlayerPush]
+type = PlayerPush
+trigger1 = 1
+value = 0
+;ignorehitpause =
+;persistent =
+
+[State 5210, 1] ;Blink white
+type = PalFX
+trigger1 = 0
+trigger1 = Time = 0
+time = 8
+add = 122,122,122 ;256,256,256
+sinadd = 122,122,122,9
+
+
+[State 0, Turn]
+type = Turn
+trigger1 =  time = 0
+trigger1 =    (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time =2
+
+
+
+
+
+
+[State 810, ];只是召唤，不会引起对方防御
+type = AttackDist
+trigger1 = 1
+value = 0
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = -2000
+ignorehitpause = 1
+persistent = 0
+
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = animelem= 2
+x = -6
+
+
+;----------- 【添加Helper】 --------  召唤  折纸   决斗指令
+[state a]
+type = Helper
+;triggerall = 0
+trigger1 = animelem= 2
+sprpriority = 2
+pos = 100, -300
+postype = p1
+stateno = 2150
+id = 2150             ; <<折纸
+helpertype = normal   ;player ;normal
+pausemovetime = 22        ;99999
+supermovetime = 22        ;99999
+keyctrl = 0
+ownpal = 1
+IgnoreHitPause = 1
+Persistent = 0
+
+
+
+[State 1300, ChangeState]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 2101
+ctrl = 0
+
+;----------------------------------------------------------------------
+;                        召唤  折纸   决斗指令     第2步
+
+[Statedef 2101]
+type = S
+movetype = A
+physics = S
+anim = 2101
+ctrl = 0
+velset = 0,0
+;poweradd = -2000
+
+[State 0, PlayerPush]
+type = PlayerPush
+trigger1 = 1
+value = 0
+;ignorehitpause =
+;persistent =
+
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = animelemtime(17) < 2
+value = SCA
+time = ceil(1  + fvar(22) + 5*(  (EnemyNear(var(55)),pos x - pos x)*facing  >0)    )
+IgnoreHitPause = 1
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = animelemtime(6) = 0;7
+anim = 8220           ;
+pos = 0,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8220                ;
+bindtime = -1
+sprpriority = 4
+ontop = 0
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+supermovetime = 99999
+IgnoreHitPause = 1
+;persistent = 0
+
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = animelemtime(12) = 0;7
+anim = 8121          ;
+pos = -6,0
+scale = 0.55,0.5
+postype = P1
+ownpal = 1
+id = 8121                ;
+bindtime = -1
+sprpriority = 4
+ontop = 0
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 9999999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = animelemtime(17) = 0;7
+anim = 8122          ;
+pos = 26,21
+scale = 0.5,0.6
+postype = P1
+ownpal = 1
+id = 8122                ;
+bindtime = -1
+sprpriority = 4
+ontop = 0
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 9999999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 =  animelemtime(2) = 0
+value = 9200,2 ;+(Random%2)
+;channel = 0
+voulme = 511
+channel = 10
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+;---------------------[堏摦]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+
+
+[State 810, ]; 开始攻击 射程随强度减少
+type = AttackDist
+trigger1 = 1
+value = 90 -10*fvar(22)
+
+ ;----------- 【添加Helper】 --------  当身 增加攻击面
+[state a]
+type = Helper
+;triggerall = 0
+trigger1 = fvar(22)>=3
+trigger1 = NumHelper(2109) = 0           ;本身不存在
+;trigger1 = animelemtime(3) > 0  && animelemtime(17) < 0
+trigger1 = animelemtime(4) > 0  && animelemtime(16) < 0      ;【削弱】
+trigger1 =(enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front) < 65
+trigger1 = p2bodydist y = [-35,35]
+sprpriority = 2
+pos = 40, 0
+postype = p1
+stateno = 2109
+id = 2109
+helpertype = normal
+pausemovetime = 9999
+supermovetime = 9999
+keyctrl = 0
+ownpal = 1
+IgnoreHitPause = 1
+;Persistent = 0
+
+
+
+[State 1300, ChangeState]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+[Statedef 2109]              ;2100挡身专用
+type = S
+movetype = I;A
+physics = S
+anim = 2109
+ctrl = 0
+velset = 0,0
+
+[State 6100, ReversalDef]
+type = ReversalDef
+trigger1 = animelem = 2
+pausetime = 1,0  ;自己的停顿，对方的停顿    ；------------------------0,0
+hitflag = M-                        ;宁可自己多停顿 ，别对方多停
+hitsound = s510,1 ;s122,0
+reversal.attr = SCA,AA,AT
+numhits = 0
+getpower = 0
+ignorehitpause = 1
+persistent = 0
+;p1stateno = 215
+p2stateno = 3211 +2   ; 浮空    ;   +2 则直接浮空  而非选择
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 3
+trigger2 = time > 5
+trigger3 = root,movetype = H
+
+
+;---------------------------------------------------------
+;---------------------------------------------------------
+;-------------【添加 helper】 ------------被召唤物   折纸   决斗指令-----
+
+[Statedef 2150]
+type = A
+ctrl = 0
+anim = 2150
+velset = 0,0
+movetype = I
+physics = N
+sprpriority = 3
+
+
+[State 00]
+type = PlaySnd
+trigger1 = AnimElem = 1
+value = 40, 2
+;loop = 1
+channel = 1
+
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 =  animelemtime(2) = 0
+value = 9300,5 ;+(Random%2)
+;channel = 0
+voulme = 511
+channel = 13
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, Turn]
+type = Turn
+trigger1 = time = 1
+ignorehitpause = 1
+persistent = 0
+
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+;---------------------[堏摦]
+[state a]
+type = posset
+trigger1 = time > 1
+x = (root,POS X +   (-1)*(facing)*(140 - 4*time))
+
+[State 1300, PlaySnd]
+type = PlaySnd
+trigger1 = 0
+trigger1 = AnimElem = 1
+value = s8100,0
+ignorehitpause = 1
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = time > 1
+y = 30
+
+
+
+
+[State 200, ChangeState]
+type = ChangeState
+trigger1 = vel Y > 0
+trigger1 = pos Y > 0
+value = 2151
+ctrl = 0
+
+;---------------------[]
+;[state destroyself]
+;type = destroyself
+;trigger1 = animelem = 18
+
+
+
+;-------------【添加 helper】 ------------被召唤物   折纸   决斗指令-----
+
+[Statedef 2151]
+type = A
+ctrl = 0
+anim = 2151
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 3
+
+
+[State 6100, Explod]               ; 立绘
+type = Explod
+trigger1 = AnimElemTime(5) = 0
+anim = 42100
+id = 42100
+postype = Back
+scale = 0.5,0.5
+pos = 160,90
+facing = 1
+bindtime = -1
+removetime = -2
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+sprpriority = 1;-2
+
+
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelemtime(26)>0
+statetype = S      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+
+
+[State 00]
+type = PlaySnd
+trigger1 = AnimElem = 1
+value = 8000, 0
+;loop = 1
+channel = 1
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 6
+id = 7005
+;name = "hit"
+pos = 50+random%20,-75-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 9
+id = 7005
+;name = "hit"
+pos = 20+random%20,-85-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 12
+id = 7005
+;name = "hit"
+pos = 60+random%20,-55-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 15
+id = 7005
+;name = "hit"
+pos = 20+random%20,-75-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 18
+id = 7005
+;name = "hit"
+pos = 50+random%20,-65-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+Trigger1 = 1
+Trigger1 = animelem = 21
+id = 7005
+;name = "hit"
+pos = 20+random%20,-95-random%30
+postype = p1
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+
+;-----------------------ADD        刀光
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = AnimElemTime(6) = 0
+anim = 2159        ;
+pos = 0,0
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 2159           ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        刀光
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = AnimElemTime(15) = 0
+anim = 2159        ;
+pos = 0,0
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 2159           ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;----------------------------------
+[State 6000, SuperPause]             ;【削弱】第五帧延长2F
+type = SuperPause
+;trigger1 = 0
+trigger1 =  animelemtime(5) = 1
+time = 60    ;
+movetime = 0   +ceil(0.5*(root,fvar(22)) )
+anim = -1
+sound = s8000,31;30
+darken = 120
+persistent = 0
+
+
+
+[State 0, BGPalFX]
+type = BGPalFX
+trigger1 = animelemtime(5) = 1
+time = 120
+add = -111,-111,-111
+;mul = 256,256,256
+;sinadd = 0,0,0,10
+;invertall = 0
+;color = 256
+ignorehitpause =  1
+persistent =  0
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+ignorehitpause = 1
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem= 23
+x = -4
+ignorehitpause = 1
+
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem= 27
+x = 0
+ignorehitpause = 1
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem= 28
+x = -11
+ignorehitpause = 1
+
+
+;---------------------[速度]
+[state a]
+type = velmul
+trigger1 = vel x !=[-0.5,0.5]
+x = 0.9
+
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+value = 100
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+
+;[state a]
+;type = AssertSpecial
+;trigger1 = 1
+;flag = noshadow
+
+;---------------------[摟夁]
+;---------------------[摟夁]
+[state a]
+type = Trans
+trigger1 = animelemtime(29)> 0
+trans = addalpha
+alpha = 20+time,20+time
+ignorehitpause = 1
+
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+[State 200, 5]
+type = PlaySnd
+trigger1 = AnimElem = 6  ||    AnimElem = 9 ||    AnimElem = 15
+value = 122,0
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 = AnimElem = 12  ||    AnimElem = 18
+value = 120,0
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =     AnimElem = 21
+value = 8000,120;121,0
+
+
+
+
+
+
+[State 6000, proj]                        ;凶级
+type = Projectile
+trigger1 = root,fvar(22) < 3
+trigger1 =  AnimElem = 6  ||    AnimElem = 12   ||  AnimElem = 15
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil((root,fvar(22))*7+10),5
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound   = s510,0
+guardsound = s122,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 7
+ground.hittime = 7
+guard.hittime = 7
+air.hittime = 7
+guard.ctrltime = 7
+airguard.ctrltime = 7
+ground.velocity = -2,-5
+guard.velocity = -5
+air.velocity = -1.5,-5
+airguard.velocity = -4,-3
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2153
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 40
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2153           ; 1st
+projanim = 2153
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime =  5 + ceil(root,fvar(22))
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 50,11
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+[State 6000, proj]
+type = Projectile
+trigger1 = root,fvar(22) = [3,5]
+trigger1 =  AnimElem = 6  ||    AnimElem = 12   ||  AnimElem = 15
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag =  H
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil(((root,fvar(22))*7+10)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1))) ,5
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound   = s510,0
+guardsound = s122,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 7
+ground.hittime = 7
+guard.hittime = 7
+air.hittime = 7
+guard.ctrltime = 7
+airguard.ctrltime = 7
+ground.velocity = -2,-5
+guard.velocity = -5
+air.velocity = -1.5,-5
+airguard.velocity = -4,-3
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2153
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 40
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2153           ; 1st
+projanim = 2153
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime =  5 + ceil(root,fvar(22))
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 50,11
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+
+
+
+[State 6000, proj]
+type = Projectile
+trigger1 = root,fvar(22) = 6
+trigger1 =  AnimElem = 6  ||    AnimElem = 12   ||  AnimElem = 15
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = -1 ; H
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil(((root,fvar(22))*7+10)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1))) ,5
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound   = s510,0
+guardsound = s122,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 7
+ground.hittime = 7
+guard.hittime = 7
+air.hittime = 7
+guard.ctrltime = 7
+airguard.ctrltime = 7
+ground.velocity = -2,-5
+guard.velocity = -5
+air.velocity = -1.5,-5
+airguard.velocity = -4,-3
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 2153
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 40
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2153           ; 1st
+projanim = 2155
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime =  5 + ceil(root,fvar(22))
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 50,11
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+
+
+[State 6000, proj]                        ;all level
+type = Projectile
+trigger1 =  AnimElem = 9  ||    AnimElem = 18
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype = hard
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil(((root,fvar(22))*7+10)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1))) ,5
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound   = s510,1
+guardsound = s122,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 7
+ground.hittime = 7
+guard.hittime = 7
+air.hittime = 7
+guard.ctrltime = 7
+airguard.ctrltime = 7
+ground.velocity = -2,-5
+guard.velocity = -5
+air.velocity = -1.5,-5
+airguard.velocity = -4,-3
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2154
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 40
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2154           ; 2st
+projanim = 2155
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 5 + ceil(root,fvar(22))
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 50,5
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+
+
+[State 6000, proj]                            ;最后一击             f 2151
+type = Projectile
+trigger1 =  AnimElem = 21
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype =  hard
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil(((root,fvar(22))*7+20)*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1))) ,5
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound   = s510,1
+guardsound = s122,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 17
+ground.hittime = 17
+guard.hittime = 17
+air.hittime = 17
+guard.ctrltime = 17
+airguard.ctrltime = 17
+
+ground.velocity = -13*(1-2*(EnemyNear,facing != facing))*(1-2*(EnemyNear,backedgedist < EnemyNear,frontedgedist )),-8 -0.4*(root,fvar(22))  - 1*(enemynear,pos y > -25)   - 1*(enemynear,pos y > -50)
+guard.velocity = -9 *(1-2*(EnemyNear,facing != facing))*(1-2*(EnemyNear,backedgedist < EnemyNear,frontedgedist ))            ;陆地防御
+air.velocity = -12*(1-2*(EnemyNear,facing != facing))*(1-2*(EnemyNear,backedgedist < EnemyNear,frontedgedist )),-7.2 -0.4*(root,fvar(22))   - 1*(enemynear,pos y > -25)   - 1*(enemynear,pos y > -50)
+airguard.velocity = -8*(1-2*(EnemyNear,facing != facing))*(1-2*(EnemyNear,backedgedist < EnemyNear,frontedgedist )),-3        ;空中防御
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2155
+kill = 1
+guard.kill = 0
+yaccel = 0.35
+;-----------color change-------------
+palfx.time = 40
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2155           ; 3rd
+projanim = 2155
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime =  3 + ceil(root,fvar(22))
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 50,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+;[State 200, ChangeState]
+;type = ChangeState
+;trigger1 = AnimTime = 0
+;value = 26301
+;ctrl = 0
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 34
+ignorehitpause = 1
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;                        召唤  折纸   突袭指令
+
+[Statedef 2300]
+type = S
+movetype = A
+physics = N
+anim = 2300    + 2*(fvar(22)>=5)
+ctrl = 0
+velset = 0, 0
+;poweradd = -2000
+
+
+;====================================== 与【擦弹】有关 ==========================================
+[State -2]                              ; var 43 = 霸体时间
+type = Varset
+triggerall = 0
+trigger1 = fvar(22)>=5
+trigger1 = var(43) = 0
+trigger1 = time = [2,32]          ;   【设置】此技能的擦弹时间，
+var(43) = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+[State -2]                              ;
+Type = Helper
+triggerall = 0
+trigger1 = fvar(22)>=5
+Trigger1 = Numhelper(6345) = 0
+trigger1 = time = [2,32]          ;   【设置】此技能的擦弹时间，
+StateNo = 6345
+ID = 6345
+name = "cadan"
+PosType = P1
+Pos = 0,0
+Ownpal = 1
+SprPriority = 2
+IgnoreHitPause = 1
+Persistent = 0
+SuperMoveTime = 999999999
+PauseMoveTime = 999999999
+
+
+[State -2]
+type = Varset
+triggerall = 0
+trigger1 = fvar(22)>=5
+trigger1 = var(43) > 0
+trigger1 = time > 32     ;   【设置】此技能的擦弹时间
+var(43) = 0
+IgnoreHitPause = 1
+persistent = 1
+;====================================== 与【擦弹】有关 END ==========================================
+
+
+[state a]
+type = playerpush
+trigger1 = fvar(22)>=5
+trigger1 = animtime < -3
+value = 0
+
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = animelem= 2
+x = -3  - 3*(fvar(19)=0 && fvar(22)>=5)
+
+;---------------------[speed]
+[state a]
+type = velmul
+trigger1 = vel x != [-0.5,0.5]
+x = 0.9   -0.2*(fvar(19)>0)
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = fvar(22)<5
+trigger1 = animelem= 7
+x = 0
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = fvar(22)>=5
+trigger1 = animelem= 12
+x = 0
+
+
+[State 6000, SuperPause]
+type = SuperPause
+trigger1 =  time = 1
+time = 12
+movetime = 12
+anim = -1
+sound = s-1
+darken = 120
+persistent = 0
+
+[State 600, 1];
+type = PlaySnd
+trigger1 = fvar(22)<5
+trigger1 = Time = 1
+value = s9181, 1    ;闪耀
+
+
+[State 600, 1];
+type = PlaySnd
+trigger1 = fvar(22)>=5
+trigger1 = Time = 1
+value = 8000, 5       ;嗡
+
+
+[State 0, NotHitBy]             ;  狂
+type = NotHitBy
+trigger1 = var(59) >0  ;--------for ai
+trigger1 = fvar(22) >=3
+trigger1 = time < 2
+value2 = SCA
+time = 1
+ignorehitpause =  1
+
+
+[State 0, NotHitBy]           ;   狂中
+type = NotHitBy
+trigger1 = fvar(22) >=5
+trigger1 = animelemtime(9)<1
+value = SCA
+time = 1
+ignorehitpause =  1
+
+
+[State -2]                      ;高P数强化防御性能
+type = HitOverride
+triggerall = 1                           ; on/off
+Triggerall = fvar(22)>=5
+triggerall = var(59) > 0 && RoundState = 2
+triggerall =  !ishelper && alive
+triggerall = helper(32000),var(37)=0   ;cooldown
+trigger1 =  time > 2
+trigger1 =  animtime < -2
+attr = SCA,AA,AP
+;attr = SCA,AA,AP;,AT
+stateno = 700
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+;-----------------------------------------------------------------------------------------------
+
+
+[State 0, Turn]           ;turn
+type = Turn
+trigger1 = var(59) > 0
+trigger1 =  time = 0
+trigger1 =  (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+ignorehitpause = 1
+persistent = 0
+
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8233       ;
+pos = 0,-70
+scale = 0.75,0.75
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 8
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 6
+anim = 8233       ;
+pos = 0,-70
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 8
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+
+
+;-----------------------ADD        散花
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8230        ;
+pos = 0,-5
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8230            ;
+bindtime = 8;-1
+sprpriority = -2
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        散花
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8231         ;
+pos = 0,-5
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8231            ;
+bindtime = 8;-1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 200, 5];voice
+type = PlaySnd
+trigger1 = animelem = 5
+value = 9200,6; + (random % 2)    ;
+;channel = 0
+;voulme = 440
+channel = 0
+lowpriority = 1
+
+
+
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = -1000
+ignorehitpause = 1
+persistent = 0
+
+
+
+
+;----------- 【添加Helper】 --------  召唤  折纸   突袭指令
+[state a]
+type = Helper
+;triggerall = 0
+trigger1 = animelem= 2
+sprpriority = 2
+pos = 10, -300
+postype = p1
+stateno = 2350
+id = 2350
+helpertype = normal   ;player ;normal
+keyctrl = 0
+ownpal = 1
+pausemovetime = 10  ;9999     ;因为上边用的是12   之后再第一图用掉了2F
+supermovetime = 10  ;9999
+IgnoreHitPause = 1
+Persistent = 0
+
+
+
+
+[State 1300, ChangeState]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;-------------【添加 helper】 ------------被召唤物   折纸   突袭指令-----
+
+[Statedef 2350]
+type = A
+ctrl = 0
+anim = 2350
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 3
+
+
+
+
+;-----------------------ADD           白圈
+[State 2001]
+type = Explod
+trigger1 = animelemtime(1) = 1;7
+anim = 8751         ;
+pos = -5,-70
+scale = 0.6,0.6
+postype = P1
+ownpal = 1
+id = 8751               ;
+bindtime = 1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD           白圈
+[State 2001]
+type = Explod
+trigger1 = animelemtime(3) = 1;7
+anim = 8751         ;
+pos = -5,-70
+;scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8751               ;
+bindtime = 1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+Trigger1 = animelemtime(5)> 0    &&    animelemtime(8)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = p2dist x =[-70,70]
+id = 7005
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+Trigger1 = animelemtime(12)> 0    &&    animelemtime(15)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = p2dist x =[-70,70]
+id = 7005
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7005
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 =  animelemtime(29) = 0
+value = 9300,0 +(Random%3)
+;channel = 0
+voulme = 511
+channel = 13
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+
+[State 0, BGPalFX]
+type = BGPalFX
+trigger1 = 0
+trigger1 = animelemtime(5) = 1
+time = 120
+add = -111,-111,-111
+;mul = 256,256,256
+;sinadd = 0,0,0,10
+;invertall = 0
+;color = 256
+ignorehitpause =  1
+persistent =  0
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+ignorehitpause =  1
+persistent =  0
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+x = enemynear,pos x  +50*(facing)*(-1)
+ignorehitpause =  1
+persistent =  0
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 5
+x = 16
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 10
+x = 0
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 12
+x = -14
+
+
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 17
+x = 0
+
+;---------------------[速度]
+[state a]
+type = velmul
+trigger1 = vel x !=[-0.5,0.5]
+x = 0.93
+
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+value = 100
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+
+;[state a]
+;type = AssertSpecial
+;trigger1 = 1
+;flag = noshadow
+
+;---------------------[摟夁]
+;---------------------[摟夁]
+;[state a]
+;type = Trans
+;trigger1 = 1
+;trans = addalpha
+;alpha = 256,256
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =  0
+trigger1 =     AnimElem = 21
+value = 8000,120;121,0
+
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = animelem = 33
+anim = 2351           ;
+pos = 0,0
+vel = 0.5,-0.5
+accel = 0,-0.1
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2351               ;
+bindtime = 1
+sprpriority = -4
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+[State 1010, Super A]
+type     = SuperPause
+triggerall = 1
+trigger1 = root,fvar(22) >=5
+trigger1 = AnimElem = 6
+anim     = -1
+time     = 2
+movetime = 2
+darken   = 0
+ignorehitpause =  1
+persistent = 0
+
+
+
+;------------------------------------------------------------------------------------------------
+;------------------------------------------------------------------------------------------------
+[State 6000, proj]
+type = Projectile
+trigger1 =  root,fvar(22) <5
+trigger1 =  AnimElem = 6                        ; 1ST
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil(30+3*root,fvar(22)   )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+getpower = 50,5
+pausetime = 2,12
+guard.pausetime = 2,6
+
+hitsound   = s510,0
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+air.hittime = 19
+guard.hittime = 15
+guard.ctrltime = 15
+airguard.ctrltime = 15
+
+ground.velocity = -4
+guard.velocity = -6
+air.velocity = -1.5,-3.8
+airguard.velocity = -3,-3.8
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 2353
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2353         ; 1st
+projanim = 2353
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 6 ;8
+velocity = 11.5,0 ; 12,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+
+
+
+[State 6000, proj]
+type = Projectile
+trigger1 =  root,fvar(22)>=5
+trigger1 =  AnimElem = 6                        ; 1ST
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = H
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil(40+4*root,fvar(22)   )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+getpower = 50,5
+pausetime = 2,12
+guard.pausetime = 2,6
+
+hitsound   = s510,0
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+air.hittime = 19
+guard.hittime = 15
+guard.ctrltime = 15
+airguard.ctrltime = 15
+
+ground.velocity = -4
+guard.velocity = -6
+air.velocity = -1.5,-3.8
+airguard.velocity = -3,-3.8
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 2353
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2353         ; 1st
+projanim = 2353
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 6 ;8
+velocity = 11.5,0 ; 12,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 40515
+
+
+
+
+
+[State 6000, proj]                                        ;f 2350  最后一击 --------- last
+type = Projectile
+trigger1 =  AnimElem = 13
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF
+guardflag = M;L;MA
+animtype  = Up
+ground.type = head
+;air.animtype = back
+;fall.animtype = back
+damage = ceil(40+4*root,fvar(22)   )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+getpower = 50,5
+pausetime = 2,12
+guard.pausetime = 2,12
+
+hitsound   = s510,0
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+air.hittime = 19
+guard.hittime = 15
+guard.ctrltime = 15
+airguard.ctrltime = 15
+
+;ground.velocity = -3.2 -1.2*((EnemyNear,pos x - root,pos x)*facing  > 175) +1.6*((EnemyNear,pos x - root,pos x)*facing <75) ,-5.5  -0.01*((EnemyNear,pos x - root,pos x)*facing)
+;guard.velocity = -4
+;air.velocity = -3.2-1.2*((EnemyNear,pos x-root,pos x)*facing>175)+1.6*((EnemyNear,pos x-root,pos x)*facing <75),-4.5-1*(enemynear,pos Y>-35)-0.01*((EnemyNear,pos x - root,pos x)*facing)
+;airguard.velocity = -4,-4
+
+ground.velocity = -3.2 -0.006*((Enemy(0),pos x - root,pos x)*facing) ,-5.5  -0.003*((Enemy(0),pos x - root,pos x)*facing)
+guard.velocity = -4
+air.velocity = -2.7-0.5*(Enemy(0),pos Y > -35)-0.006*((Enemy(0),pos x - root,pos x)*facing) ,-4.5-1*(Enemy(0),pos Y>-35)-0.003*((Enemy(0),pos x - root,pos x)*facing)
+airguard.velocity = -4,-4
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2354
+kill = 1
+guard.kill = 0
+yaccel = 0.35
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2354           ; 2Nd
+projanim = 2354
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 6  ;8
+velocity = -6,0 ;-8,0
+remvelocity = 0,0
+projhits = 1  +1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = -40 +10,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 3222
+
+
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelemtime(17)>0
+statetype = S      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = S         ;A,C,S,N
+;ignorehitpause =
+;persistent =
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 38
+
+
+
+
+
+;----------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;AI用   210转换 2600
+[Statedef 2599]
+type    = S
+movetype= I
+physics = S
+ctrl = 0
+anim = 2599
+sprpriority = 1
+;facep2 = 1
+
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = time = 1
+value = 40, 0
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 1
+x = 1
+
+[State 0, NotHitBy]       ;测试用
+type = NotHitBy
+trigger1 = fvar(22)>=3
+value = SCA
+
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+
+trigger2 = enemynear,Pos y > -75  - 5*(enemynear,vel y)
+trigger2 = enemynear,vel y > 0
+trigger2 = time >= 7  ; 8
+
+value = 2600
+ctrl = 0
+
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;                        召唤  琴里
+
+[Statedef 2600]
+type = S
+movetype = A
+physics = N
+anim = 2300  + 2*(fvar(22)>=5)
+ctrl = 0
+velset = 0, 0
+poweradd = 500    ;偷500气 保证流畅度
+
+
+
+
+;====================================== 与【擦弹】有关 ==========================================
+[State -2]                              ; var 43 = 霸体时间
+type = Varset
+triggerall = 0
+trigger1 = fvar(22)>=5
+trigger1 = var(43) = 0
+trigger1 = time = [2,32]          ;   【设置】此技能的擦弹时间，
+var(43) = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+[State -2]                              ;
+Type = Helper
+triggerall = 0
+trigger1 = fvar(22)>=5
+Trigger1 = Numhelper(6345) = 0
+trigger1 = time = [2,32]          ;   【设置】此技能的擦弹时间，
+StateNo = 6345
+ID = 6345
+name = "cadan"
+PosType = P1
+Pos = 0,0
+Ownpal = 1
+SprPriority = 2
+IgnoreHitPause = 1
+Persistent = 0
+SuperMoveTime = 999999999
+PauseMoveTime = 999999999
+
+
+[State -2]
+type = Varset
+triggerall = 0
+trigger1 = fvar(22)>=5
+trigger1 = var(43) > 0
+trigger1 = time > 32     ;   【设置】此技能的擦弹时间
+var(43) = 0
+IgnoreHitPause = 1
+persistent = 1
+;====================================== 与【擦弹】有关 END ==========================================
+
+
+[state a]
+type = playerpush
+trigger1 = fvar(22)>=5
+trigger1 = animtime < -3
+value = 0
+
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = animelem= 2
+x = -3  - 3*(fvar(19)=0 && fvar(22)>=5)
+
+;---------------------[speed]
+[state a]
+type = velmul
+trigger1 = vel x != [-0.2,0.2]
+x = 0.9   -0.2*(fvar(19)>0)
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = fvar(22)<5
+trigger1 = animelem= 7
+x = 0
+
+;---------------------[speed]
+[state a]
+type = velset
+trigger1 = fvar(22)>=5
+trigger1 = animelem= 12
+x = 0
+
+
+[State 6000, SuperPause]
+type = SuperPause
+;triggerall = 0
+trigger1 =  time = 1
+time = 12
+movetime = 12
+anim = -1
+sound = s-1
+darken = 120
+persistent = 0
+
+[State 600, 1];
+type = PlaySnd
+trigger1 = fvar(22)<5
+trigger1 = Time = 1
+value = s9181, 1    ;闪耀
+
+
+[State 600, 1];
+type = PlaySnd
+trigger1 = fvar(22)>=5
+trigger1 = Time = 1
+value = 8000, 5       ;嗡
+
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = var(59) >0                   ;  AI时 防止失误
+trigger1 = enemynear,statetype = A
+trigger1 = fvar(19) >0                  ;  连段
+trigger1 = frontedgedist < 45
+edge = 40,20
+
+
+;----------- 【添加Helper】 --------  召唤  琴里
+[state a]
+type = Helper
+;triggerall = 0
+trigger1 = animelem= 2  ;+1
+sprpriority = 2
+pos = 5+0.2*((EnemyNear(var(55)),pos x - pos x)*facing),0
+;pos = 25 - 10*(prevstateno = 2599), 0
+postype = p1
+stateno = 2650
+id = 2650
+helpertype = normal   ;player ;normal
+keyctrl = 0
+ownpal = 1
+pausemovetime = 10 ;-3      ;因为上边用的是12   之后再第一图用掉了2F
+supermovetime = 10 ;-3
+IgnoreHitPause = 1
+Persistent = 0
+
+
+
+
+[State 0, NotHitBy]             ;  狂
+type = NotHitBy
+trigger1 = var(59) >0  ;--------for ai
+trigger1 = fvar(22) >=3
+trigger1 = time < 2
+value2 = SCA
+time = 1
+ignorehitpause =  1
+
+
+[State 0, NotHitBy]           ;   狂中
+type = NotHitBy
+trigger1 = fvar(22) >=5
+trigger1 = animelemtime(9)<1
+value = SCA
+time = 1
+ignorehitpause =  1
+
+
+
+[State -2]                      ;高P数强化防御性能
+type = HitOverride
+triggerall = 1                           ; on/off
+Triggerall = fvar(22)>=5
+triggerall = var(59) > 0 && RoundState = 2
+triggerall =  !ishelper && alive
+;triggerall = helper(32000),var(37)=0   ;cooldown           与 2300不同 这里覆盖为后闪
+triggerall = helper(32000),var(36)=0   ;cooldown
+trigger1 =  time > 2
+trigger1 =  animtime < -2
+attr = SCA,AA,AP
+;attr = SCA,AA,AP;,AT
+stateno = 701
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+;-----------------------------------------------------------------------------------------------
+
+[State 0, Turn]           ;turn
+type = Turn
+trigger1 = var(59) > 0
+trigger1 =  time = 0
+trigger1 =   (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+ignorehitpause = 1
+persistent = 0
+
+
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8233       ;
+pos = 0,-70
+scale = 0.75,0.75
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 8
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 6
+anim = 8233       ;
+pos = 0,-70
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 8
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+
+
+
+;-----------------------ADD        散花
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8230        ;
+pos = 0,-5
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8230            ;
+bindtime = 8;-1
+sprpriority = -2
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD        散花
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = animelem = 4
+anim = 8231         ;
+pos = 0,-5
+scale = 0.4,0.4
+postype = P1
+ownpal = 1
+id = 8231            ;
+bindtime = 8;-1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 200, 5];voice
+type = PlaySnd
+trigger1 = animelem = 5
+;value = 9100,3            ;别碰我！
+value = 9200,6           ;拜托了
+;channel = 0
+;voulme = 440
+channel = 0
+lowpriority = 1
+
+
+[State 2600, Projectile]               ;
+type = Projectile
+trigger1 = 0            ;自身补充 弹幕
+trigger1 =  animelem = 6     ;7
+attr = A, NP
+damage = (40+30*(life<0.85*lifemax && fvar(22)>=5))*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5+5*fvar(22)
+priority = 3, Hit
+animtype  = hard
+hitflag = MAF
+guardflag = MA
+getpower = 50+5*fvar(22),30
+pausetime = 2,10
+sparkno = s-1
+sparkxy = 0,0
+hitsound   = s450,0
+guard.sparkno = s7010
+guardsound = s122,0
+ground.type = high
+ground.slidetime = 18 -1*(var(47)<-600) -2*(var(47)<-900) -3*(var(47)<-1200)
+ground.hittime  = 18 -1*(var(47)<-600) -2*(var(47)<-900) -3*(var(47)<-1200)
+ground.velocity = -4
+air.velocity = -2,-3.9          +0.5*(var(47)<-600) +0.5*(var(47)<-900) +0.5*(var(47)<-1200)
+air.fall = 1
+fall.recovertime = 80
+ID = 230
+nochainID = 9999
+guard.hittime = 16
+guard.slidetime = 16
+guard.velocity = -5
+yaccel = .45
+;-----------color change-------------
+palfx.time = 24
+palfx.add = 108,1,158
+palfx.mul = 256,256,256
+palfx.sinadd = 150,150,150,5
+palfx.color = 0
+palfx.invertall = 0
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 233
+projanim = 233
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 12;-1
+velocity = 0,0;5.5;4.5+1.5*(fvar(22)<5),4.5+1.5*(fvar(22)<5)     ; 弹道
+;accel = 0,-0.1                                 ; 弹道
+remvelocity = 0,0
+projhits = 1;+1*(fvar(22)>=3)
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 0
+pausemovetime = 0
+;p2stateno = 3261
+
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = -1000
+ignorehitpause = 1
+persistent = 0
+
+
+
+[State 1300, ChangeState]
+type = ChangeState
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 115
+triggerall = (EnemyNear(var(55)),pos x - pos x)*facing  > 0
+trigger1 =  var(59)>0          ;电脑  琴里接小崩
+trigger1 = fvar(19)>0    || ((EnemyNear(var(55)),pos x - pos x)*facing  <  115 && !enemy,numproj && EnemyNear(var(55)),vel x < 3 )   ;命中  或距离内
+trigger1 = AnimTime >= -1  ;
+value = 1010
+ignorehitpause = 1
+
+
+[State 1300, ChangeState]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;end   f 2600
+
+;-------------------------------------------------------------------------
+;-------------【添加 helper】 ------------被召唤物   琴里-----
+
+[Statedef 2650]
+type = A
+ctrl = 0
+anim = 2650    +2*(root, var(59) >0)
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 2
+
+
+
+;----------- 【添加Helper】 --------  多弹头
+[state a]
+type = Helper
+trigger1 = animelem= 38  -1
+sprpriority = 5
+pos = 60, -80
+postype = p1
+stateno = 22651
+id = 22651
+helpertype = normal
+pausemovetime = 0
+keyctrl = 0
+ownpal = 1
+IgnoreHitPause = 0
+Persistent = 0
+
+
+[State 0, Turn]           ;turn
+type = Turn
+trigger1 =  animelem = 16
+trigger1 =   (EnemyNear(var(55)),pos x - pos x)*facing    < -55
+ignorehitpause = 1
+persistent = 0
+
+
+
+[State 0, PlayerPush]
+type = PlayerPush
+trigger1 =  1
+value = 0     +  1*(  (EnemyNear(var(55)),pos x - pos x)*facing > 0 )       ;在背后时 允许穿过
+
+
+
+;-----------------------ADD           琴里光环1
+[State 2001]
+type = Explod
+trigger1 = animelem = 1
+anim = 8267         ;
+pos = 0,-85
+scale = 0.7,0.7
+postype = P1
+ownpal = 1
+id = 8267             ;
+bindtime = -1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 99999
+;supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD           琴里光环2
+[State 2001]
+type = Explod
+trigger1 = animelem = 10
+anim = 8268         ;
+pos = 0,-40
+scale = 0.7,0.7
+postype = P1
+ownpal = 1
+id = 8268             ;
+bindtime = -1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 99999
+;supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD           琴里光环3
+[State 2001]
+type = Explod
+trigger1 = animelem = 16
+anim = 8269         ;
+pos = 0,-80
+scale = 0.7,0.7
+postype = P1
+ownpal = 1
+id = 8269             ;
+bindtime = -1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 99999
+;supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD      琴里特效 旋转
+[State 2001]
+type = Explod
+trigger1 =  AnimElem = 3
+anim = 8261       ;
+pos = 20,-75
+;scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8261          ;
+bindtime = -1
+sprpriority = 4
+;removetime = 30
+;velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+;IgnoreHitPause = 1
+;persistent = 0
+
+;-----------------------ADD      琴里特效 拍地
+[State 2001]
+type = Explod
+trigger1 =  AnimElem = 10
+anim = 8262       ;
+pos = 30,-30
+;scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8262          ;
+bindtime = 1
+sprpriority = 4
+;removetime = 30
+;velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+Trigger1 = animelemtime(5)> 0    &&    animelemtime(8)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = enemynear,statetype != L
+Trigger1 = p2dist x =[-70,70]
+id = 7006
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7006
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;---------------------[枪击火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+Trigger1 = animelemtime(10)> 0    &&    animelemtime(13)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = enemynear,statetype != L
+Trigger1 = p2dist x =[-70,70]
+id = 7006
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7006
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+
+[State 200, 5];voice
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 = 0
+trigger1 =  animelemtime(29) = 0
+value = 9300,0 +(Random%3)
+;channel = 0
+voulme = 511
+channel = 13
+lowpriority = 1
+ignorehitpause = 1
+persistent = 0
+
+
+
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+ignorehitpause =  1
+persistent =  0
+
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = animelem = 10
+y = 0
+ignorehitpause =  1
+persistent =  0
+
+
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 1
+x = 1
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 5
+x = 1.5
+y = -7
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 7
+x = 2 + 0.005*((EnemyNear(var(55)),pos x - pos x)*facing)
+
+
+;---------------------[速度]
+[state a]
+type = veladd
+trigger1 = animelemtime(6) > 0  &&   animelemtime(10) < 0
+y = 0.5
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 10
+x = 0
+y = 0
+
+
+;---------------------[速度]          后退
+[state a]
+type = velset
+trigger1 = animelem = 16
+x = -18
+y = -2
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 19
+x = 0
+y = 0
+
+;---------------------[速度]
+[state a]
+type = velset
+trigger1 = animelem = 38
+x = -12
+
+;---------------------[速度]
+[state a]
+type = velmul
+triggerall = vel x !=[-0.5,0.5]
+trigger1 = animelemtime(16) > 1
+trigger2 = frontedgedist < 55
+trigger3 = animelemtime(16) > 1
+trigger3 = backedgedist < 55
+x = 0.9  -0.1*(backedgedist < 55 || frontedgedist < 55)
+
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+trigger1 =  animelemtime(10) < 0
+value = 100
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+trigger1 =  animelemtime(10) >= 0
+value = 350
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+
+;[state a]
+;type = AssertSpecial
+;trigger1 = 1
+;flag = noshadow
+
+;---------------------[摟夁]
+;---------------------[摟夁]
+;[state a]
+;type = Trans
+;trigger1 = 1
+;trans = addalpha
+;alpha = 256,256
+
+
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =  AnimElem = 4
+value = 500,2  ;500,11;121,0
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =  AnimElem = 9;7
+value = 390,0;500, 4
+
+
+
+[State 200, 5];集气
+type = PlaySnd
+trigger1 = animelem= 16
+value = 8000,19
+
+
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =  AnimElem = 38
+value = 8000,13  ;121,0
+
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = animelem = 33
+anim = 2351           ;
+pos = 0,0
+vel = 0.5,-0.5
+accel = 0,-0.1
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2351               ;
+bindtime = 1
+sprpriority = -4
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+
+[State 1010, Super A]
+type     = SuperPause
+trigger1 = root,fvar(22) >=5
+trigger1 = AnimElem = 5
+anim     = -1
+time     = 2
+movetime = 2
+darken   = 0
+ignorehitpause =  1
+persistent = 0
+
+
+
+;----------------------------------------------------------------------
+[State 6000, proj]                              ;普通
+type = Projectile
+trigger1 =  1
+;trigger1 =  root,fvar(19)=0      ||   ( root,movetype = H   &&  (  root,stateno != [150,159]  ) )
+trigger1 =  AnimElemtime(5) = 1                 ;向上砍      ;f 2650
+attr = A,SP
+hitflag = MAF;F
+guardflag = M
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil(10+1*root,fvar(22)   )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+getpower = 20,5
+pausetime = 1,11
+guard.pausetime = 2,6
+
+hitsound   = s8000,7
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+air.hittime = 19
+guard.hittime = 15
+guard.ctrltime = 15
+airguard.ctrltime = 15
+
+ground.velocity = -1.2,-7.5
+guard.velocity = -6
+air.velocity = -1.1,-5.5
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2653
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 180,60,0
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2653         ; 1st
+projanim = 233;2653
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 12 ;8
+velocity = 1.5,-5 ; 12,0
+remvelocity = 0,0
+projhits = 1+1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 20,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause =  1
+persistent = 0
+;p2stateno = 3221
+
+
+
+
+
+
+;----------------------------------------------------------------------
+
+[State 6000, proj]                  ;向下砍     普通
+type = Projectile
+trigger1 =  1
+;trigger1 =  root,fvar(19)=0    ||     ( root,movetype = H   &&  (  root,stateno != [150,159]  ) )
+trigger1 =  AnimElemtime(10) = 1
+attr = A,SP
+hitflag = MAF
+guardflag = HA;MA
+animtype =  hard
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil(10+1*root,fvar(22)   )*(IfElse(Enemy,Const(Data.Defence)>100,Enemy,Const(Data.Defence)/100,1)),5
+getpower = 20,5
+pausetime = 2,12
+guard.pausetime = 2,12
+
+hitsound   = s8000,7
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+air.hittime = 19
+guard.hittime = 15
+guard.ctrltime = 15
+airguard.ctrltime = 15
+
+ground.velocity = -1.3 +0.5*((EnemyNear,pos x - pos x)*facing  > 75) ,-6.8    ;-6,-6
+guard.velocity = -4
+air.velocity = -1.3 +0.5*((EnemyNear,pos x - pos x)*facing  > 75),-5.5 - 1*(enemynear,pos Y > -35 )  + 1*(enemynear,pos Y < -75 )      ;-4.5,-5.5
+airguard.velocity = -4,-4
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 2654
+kill = 1
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 180,60,0
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2654           ; 2Nd
+projanim = 793
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 16 ;8
+velocity = 0,0 ;-8,0
+remvelocity = 0,0
+projhits = 1 +1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 25,25     ;25,35
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause =  1
+persistent = 0
+;p2stateno = 3261
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelem = 16
+;trigger1 = animelemtime(40)>0
+statetype = A      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = N         ;A,C,S,N
+
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelem = 33
+;trigger1 = animelemtime(40)>0
+statetype = A      ;S,A,C,L
+movetype = A        ;I,A,H
+physics = N         ;A,C,S,N
+
+
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelem = 40
+;trigger1 = animelemtime(40)>0
+statetype = A      ;S,A,C,L
+movetype = I        ;I,A,H
+physics = N         ;A,C,S,N
+
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 47
+
+
+
+
+;---------------------------------------------------------------------
+; 召唤 狂三 分身
+;---------------------------------------------------------------------
+;---------------------------------------------------------------------
+;
+;---------------------------------------------------------------------
+[statedef 2400]
+type=S
+movetype=A
+physics=S
+anim=2400   - 1*( var(59)>0 && fvar(19)>0 )
+ctrl=0
+sprpriority=0
+poweradd=0
+velset=0,0
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+;---------------------------------------------------------------------------
+;--------【临时变招  补救】--------------   for  AI    临时补救措施
+;---------------------------------------------------------------------------
+[State 1400]
+type = ChangeState
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear(var(55)),pos Y > -65
+triggerall = power >= 3000
+triggerall = fvar(19)> 0
+triggerall =  Time = 0
+triggerall =  numhelper(2450)= 0   && numhelper(2650)= 0   && numhelper(2350)= 0 && numhelper(2150)= 0   ;无 npc
+;                    无 狂三            无 琴里              无 折纸
+
+
+trigger1 = EnemyNear(var(55)),life < EnemyNear(var(55)),lifemax * 0.35
+trigger1 =  random % 4 = 0 || random < 40  + 40*(life < lifemax * 0.35)
+
+value = 2500
+ignorehitpause = 1
+;---------------------------------------------------------------------------
+
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=superpause
+trigger1=animelem=3
+time=28       ; +11*(EnemyNear(var(55)),stateno =2401 && EnemyNear(var(55)), movetype = I)
+movetime=28   ; +11*(EnemyNear(var(55)),stateno =2401 && EnemyNear(var(55)), movetype = I)
+anim=-1
+pos=0,0
+sound=s8000,30;-1
+darken= 180
+poweradd= 0
+ignorehitpause=1
+persistent = 0
+
+
+
+;-----------------------ADD            爆豆前景
+[State 2001]
+type = Explod
+trigger1 = animelemtime(3) = 0;7
+anim = 6001        ;
+pos = -17,-65
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 6001            ;
+bindtime = -1
+sprpriority = 5
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0]                             ;----速度线  6000
+type = Explod
+trigger1 = time = 1
+anim = 6000
+id = 6000
+postype = P1
+pos = 0,-90
+;removetime = 725
+scale = 0.5,0.5
+sprpriority = -50
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 0]                             ;----速度线 黑底
+type = Explod
+trigger1 = time = 1
+anim = 7502
+id = 7502
+postype = back
+pos = 160,120
+removetime = 38
+scale = 9,6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = -2000   ;-3000
+ignorehitpause = 1
+persistent = 0
+
+
+[state ]
+type=velset
+trigger1=(animelem=4,>=0)&&(animelem=12,<0)
+x=const(velocity.run.fwd.x)*2.2
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=0
+ignorehitpause=1
+
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = time <  39 + fvar(22)
+value = SCA
+time = 1
+ignorehitpause =  1
+
+
+[state ]
+type=hitdef
+trigger1= animelem=4
+;trigger1=(animelem=4,>=0)&&(animelem=12,<0)
+attr=S,SA
+animtype=hard
+damage=1,1
+hitflag=MAF
+guardflag=MA
+pausetime=2,4
+getpower=0,0
+sparkno=-1
+guard.sparkno=s7010
+sparkxy=-5, -75
+hitsound = S800,0
+guardsound=S121,0
+ground.type=high
+
+ground.slidetime=12
+ground.hittime=12
+
+ground.cornerpush.veloff=0
+ground.velocity=0,0
+air.velocity=0,0
+guard.velocity = -6
+airguard.velocity = -4,-4
+kill = 0
+p1stateno=2401
+p2stateno=2405
+
+
+[state ]
+type=velmul
+trigger1 = movecontact
+x=0.2
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1=!animtime
+value=0
+ctrl=1
+ignorehitpause=1
+
+
+;=-------------------------------------
+;=---;自身动作   前冲----------------------------
+[statedef 2401]
+type=S
+movetype=I
+physics=S
+anim=2401
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=timerfreeze
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=1
+x=const(velocity.run.fwd.x)*(2.5 + 1*(time > 5) + 1*(time > 10) + 1*(time > 15) + 1*(time > 20)    )
+ignorehitpause=1
+
+[state ]
+type=targetbind
+trigger1=numtarget
+pos=20,-80-enemynear,const(size.mid.pos.y)
+ignorehitpause=1
+
+
+
+[state ]                                ;选择超杀状态  FATEL KO
+type=changestate
+trigger1=frontedgedist<20
+value=2402 ; + 100*(  (target,life < 0.5*target,lifemax)&&(target,ishelper = 0)  )
+ignorehitpause=1
+
+
+[State 700, 5100]
+type = SelfState
+trigger1 = time >= 600
+value = 5210       ;某些奇葩的地图 无限宽度 导致无法搬运
+
+;---------------------------------------------------------------------
+;  ;自身动作   放置
+;---------------------------------------------------------------------
+[statedef 2402]
+type=S
+movetype=I
+physics=N
+anim=2402
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+
+[State 200, 5];voice                狂三 语音  开始
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 =  time = 1
+value = 9400,0 ;+(Random%2)
+;channel = 0
+voulme = 511
+channel = 13
+lowpriority = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+persistent = 0
+
+
+
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=timerfreeze
+ignorehitpause=1
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = animelem = 2
+value = 490, 0
+
+[state ]
+type=velset
+trigger1=animelem=1
+x=0
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=4
+x=-4
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+trigger1=animelem=4,>2
+x=0.9
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=7
+x=0
+y=0
+ignorehitpause=1
+
+[state ]
+type=posadd
+trigger1=(animelem=1,>=0)&&(animelem=2,<0)&&(frontedgedist<60)
+x=-(60-frontedgedist)
+ignorehitpause=1
+
+[state ]
+type=posadd
+trigger1=(animelem=1,>=0)&&(animelem=2,<0)&&(frontedgedist>60)
+x=frontedgedist-60
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=0
+ignorehitpause=1
+
+[state ]
+type=targetbind
+trigger1=numtarget&&(animelem=1,>=0)&&(animelem=2,<0)
+pos=70,-80-enemynear,const(size.mid.pos.y)
+ignorehitpause=1
+
+[state ]
+type=helper
+trigger1 = 1
+trigger1=(animelem=6)&&!numhelper(2450)
+helpertype=normal
+name="kurumi01"
+id=2450
+stateno=2450
+pos=-150,0
+postype=p1
+keyctrl=0
+ownpal=0
+facing=1
+ignorehitpause=1
+
+
+[state ]
+type=helper
+trigger1 = 1
+trigger1=(animelem=6)&&!numhelper(2451)
+helpertype=normal;player
+name="kurumi02"
+id=2451
+stateno=2451
+pos=-130,0
+postype=p1
+keyctrl=0
+ownpal=0
+facing=1
+ignorehitpause=1
+
+
+[state ]
+type=changestate
+trigger1= animtime = 0
+;trigger1=(animelem=4,>0)&&(pos y>=0)&&(vel y>=0)
+value= 2403
+ctrl = 0  ; 0
+ignorehitpause=1
+
+
+
+;---------------------------------------------------------------------
+;---------------------------------------------------------------------
+;  ;自身动作   后跳
+;---------------------------------------------------------------------
+[statedef 2403]
+type=A
+movetype=I
+physics=N
+anim=2403
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=3
+x=-6
+y=-2
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1=animelemtime(3)>1
+x=0.9
+y=0.9
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1= animtime = 0
+
+value= 2404
+ctrl = 0  ; 0
+ignorehitpause=1
+
+;---------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;空中   丢飞行道具
+[Statedef 2404]
+type    = A
+movetype= A
+physics = A
+juggle  = 0
+poweradd= 50+10*fvar(22)
+ctrl = 0
+anim = 2404
+sprpriority = 1
+velset = 0,0
+;facep2 = 1
+
+[state a]
+type = playerpush
+trigger1 = 1;animelem = 9,<=0
+value = 0
+
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[State 200, 5];voice
+type = PlaySnd
+trigger1 = var(31) =0
+trigger1 = animelem = 3
+value = 9620,0+(Random%4)
+;channel = 0
+voulme = 490
+channel = 10
+lowpriority = 1
+ignorehitpause = 1
+
+[State 0, VarAdd]
+type = Varset
+trigger1 = var(31) =0
+trigger1 = animelem = 2
+v = 31
+value = 99
+ignorehitpause = 1
+;persistent =
+
+
+
+;--------------------速度
+[state a]
+type = velmul
+trigger1 = 1
+trigger1 = time = [1,165]
+x = 0.8
+y = 0.5
+
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = animelem = 1
+;x = -0.5
+y = -4
+
+
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = animelem = 5 ||   animelem = 16   ||   animelem = 27 ||   animelem = 38
+trigger2 = animelem = 10  ||  animelem = 21  ||animelem = 32  ||animelem = 43
+x = -1
+y = -6
+
+;--------------------速度
+[state a]
+type = veladd
+trigger1 = animelemtime(44) > 2
+;x = -1
+y = 0.5 ; 0.5
+
+
+;-----------------------ADD      出手
+[State 2001]
+type = Explod
+trigger1 = 0
+trigger1 = animelem = 5 ||   animelem = 16   ||   animelem = 27 ||   animelem = 38
+anim = 10653           ;
+pos = 30,-65
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 10653                 ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+;IgnoreHitPause = 1
+;persistent = 0
+
+;-----------------------ADD      出手
+[State 2001]
+type = Explod
+trigger1 = 0
+trigger1 = animelem = 10  ||  animelem = 21  ||animelem = 32  ||animelem = 43
+anim = 10653           ;
+pos = 30,-65
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 10653                 ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 7,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+
+ ;----------- 【添加Helper】 --------  添加 裂地
+[state a]
+type = Helper
+trigger1 = animelem = 5 ||   animelem = 16   ||   animelem = 27 ||   animelem = 38
+trigger2 = animelem = 10  ||  animelem = 21  ||animelem = 32  ||animelem = 43
+sprpriority = 2
+pos = 20, 0
+postype = p1
+stateno = 8670
+id = 8670
+helpertype = normal
+pausemovetime = 0
+keyctrl = 0
+ownpal = 1
+;IgnoreHitPause = 1
+;Persistent = 0
+
+
+
+
+
+
+[State 200, 1];
+type = PlaySnd
+trigger1 =  animelem = 5 ||   animelem = 16   ||   animelem = 27 ||   animelem = 38
+trigger2 = animelem = 10  ||  animelem = 21  ||animelem = 32  ||animelem = 43
+value = 8000, 18
+channel = 23
+lowpriority = 1
+
+[State 200, 1];
+type = PlaySnd
+trigger1 =  animelem = 4 ||   animelem = 15   ||   animelem = 26 ||   animelem = 37
+trigger2 = animelem = 9 ||  animelem = 20  ||animelem = 31  ||animelem = 42
+value = 500,3
+channel = 24
+lowpriority = 1
+
+[state ]
+type=changestate
+trigger1= animelem = 46
+value= 2000
+ctrl = 0  ; 0
+ignorehitpause=1
+
+;---------------------------------------------------------------------
+; 擣傔擄偒恀幚偵傛傞僠僃僢僋儊僀僩丗憡庤-1
+;---------------------------------------------------------------------
+[statedef 2505]                    ;钉墙，可被AP击中
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=1
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=noko
+ignorehitpause=1
+
+[state ]
+type=screenbound
+trigger1=1
+value=0
+movecamera=1,0
+ignorehitpause=1
+
+[state ]
+type=turn
+trigger1=facing=enemy(enemy,name!="BlackPrincess_Tohka"),facing
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+
+
+;[state ]
+;type=hitby
+;trigger1=anim=2406
+;value=,AP
+;ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2401)&&(anim!=2405)
+value=2405
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2402)&&(anim!=2406)
+value=2406
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1= backedgedist < 10;20
+;trigger1=time>=40 ;600
+value=2507
+ignorehitpause=1
+
+
+[State 700, 5100]
+type = SelfState
+trigger1 = time >= 600
+value = 5210       ;某些奇葩的地图 无限宽度 导致无法搬运
+
+
+;---------------------------------------------------------------------
+; 擣傔擄偒恀幚偵傛傞僠僃僢僋儊僀僩丗憡庤-1
+;---------------------------------------------------------------------
+[statedef 2405]                    ;钉墙，可被击中
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=1
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=noko
+ignorehitpause=1
+
+[state ]
+type=screenbound
+trigger1=1
+value=0
+movecamera=1,0
+ignorehitpause=1
+
+[state ]
+type=turn
+trigger1=facing=enemy(enemy,name!="BlackPrincess_Tohka"),facing
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+
+
+;[state ]
+;type=hitby
+;trigger1=anim=2406
+;value=,AP
+;ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2401)&&(anim!=2405)
+value=2405
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2402)&&(anim!=2406)
+value=2406
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1= backedgedist < 10;20
+;trigger1=time>=40 ;600
+value=2407
+ignorehitpause=1
+
+
+[State 700, 5100]
+type = SelfState
+trigger1 = time >= 600
+value = 5210       ;某些奇葩的地图 无限宽度 导致无法搬运
+
+;---------------------------------------------------------------------
+; 擣傔擄偒恀幚偵傛傞僠僃僢僋儊僀僩丗憡庤-2
+;---------------------------------------------------------------------
+[statedef 2406]                   ;单发[枪击]后  带入的状态
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=0
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = - lifemax*(0.004-0.001*(enemynear,life >enemynear,lifemax*0.55)-0.001*(enemynear,life >enemynear,lifemax*0.35))
+absolute = 1
+kill = 0
+ignorehitpause=1
+persistent = 0
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=screenbound
+trigger1=1
+value=0
+movecamera=1,0
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=!time
+value=2407
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=-80-const(size.mid.pos.y)
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=!time
+x=0
+y=0
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1=!animtime        ;3f
+value=2407
+ignorehitpause=1
+
+
+
+;---------------------------------------------------------------------
+[statedef 12406]                   ;单发[枪击]后  带入的状态   +10000   高伤害
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=0
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = - lifemax*(0.008-0.002*(enemynear,life >enemynear,lifemax*0.85)-0.002*(enemynear,life >enemynear,lifemax*0.55))
+absolute = 1
+kill = 0
+ignorehitpause=1
+persistent = 0
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=screenbound
+trigger1=1
+value=0
+movecamera=1,0
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=!time
+value=2407
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=-80-const(size.mid.pos.y)
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=!time
+x=0
+y=0
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1=!animtime        ;3f
+value=2407
+ignorehitpause=1
+
+;---------------------------------------------------------------------
+;---------------------------------------------------------------------
+[statedef 2409]                   ;空间震  即死 带入的状态
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=0
+poweradd=0
+vel = 0,0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[state a]
+type = lifeadd
+trigger1= time = 0
+value = -0.99*lifemax  - 1000
+absolute = 1
+ignorehitpause=1
+persistent = 0
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=anim!=2409
+value=2409
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=2
+x=-1.3
+y=-55 ;-8.4
+ignorehitpause=1
+
+[state ]
+type=veladd
+trigger1=animelem=2,>2
+x=0.03
+y=4
+ignorehitpause=1
+
+[state ]
+type=selfstate
+trigger1=(animelem=2,>0)&&(vel y>0)&&(pos y>0)
+value=5100
+ignorehitpause=1
+
+
+
+;---------------------------------------------------------------------
+; 擣傔擄偒恀幚偵傛傞僠僃僢僋儊僀僩丗憡庤-3
+;---------------------------------------------------------------------
+[statedef 2507]           ;失败 或 结束  落地（无敌）
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=0
+poweradd=0
+vel = 0,0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=anim!=2408
+value=2408
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=2
+x=-1.3
+y=-7.4  ;-8.4
+ignorehitpause=1
+
+[state ]
+type=veladd
+trigger1=animelem=2,>2
+x=0.03
+y=0.48
+ignorehitpause=1
+
+[state ]
+type=selfstate
+trigger1=(animelem=2,>0)&&(vel y>0)&&(pos y>0)
+value=5100
+ignorehitpause=1
+
+
+
+;---------------------------------------------------------------------
+; 擣傔擄偒恀幚偵傛傞僠僃僢僋儊僀僩丗憡庤-3
+;---------------------------------------------------------------------
+[statedef 2407]           ;失败 或 结束  落地（无敌）
+type=A
+movetype=H
+physics=N
+ctrl=0
+sprpriority=0
+poweradd=0
+vel = 0,0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=animelem=2,>2
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2403)
+trigger2=(enemy(enemy,name!="BlackPrincess_Tohka"),anim=2402)
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=changeanim2
+trigger1=anim!=2408
+value=2408
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=2
+x=-1.3
+y=-7.4  ;-8.4
+ignorehitpause=1
+
+[state ]
+type=veladd
+trigger1=animelem=2,>2
+x=0.03
+y=0.48
+ignorehitpause=1
+
+[state ]
+type=selfstate
+trigger1=(animelem=2,>0)&&(vel y>0)&&(pos y>0)
+value=5100
+ignorehitpause=1
+
+
+;-------------【添加 helper】 ------------被召唤物   狂三   分身-----
+
+[Statedef 2450]
+type = S
+ctrl = 0
+anim = 2450
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 3
+
+
+
+
+[State 6000, SuperPause]
+type = SuperPause
+trigger1 = 1
+trigger1 =  animelemtime(6) = 1
+time = 70
+movetime = 0
+anim = -1
+sound =-1;s8000,31;30
+darken = 225
+ignorehitpause = 1
+persistent = 0
+
+
+[State 6100, Explod]               ; 立绘
+type = Explod
+trigger1 = AnimElemTime(6) = 0
+anim = 42400
+id = 42400
+postype = Back
+scale = 0.5,0.5
+pos = 160,85
+facing = 1
+bindtime = -1
+removetime = -2
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+persistent = 0
+sprpriority = 2;-2
+
+
+[State 600, 1];            爆豆音
+type = PlaySnd
+trigger1 =   AnimElemTime(5) = 5
+value = 8000, 31
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+persistent = 0
+
+
+[State 200, 5];voice             狂三 语音      离开
+type = PlaySnd
+;trigger1 = var(31) =0
+trigger1 =  animelemtime(39) = 1
+value = 9400,1+(Random%2)
+;channel = 0
+voulme = 511
+channel = 14
+;lowpriority = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+persistent = 0
+
+
+
+;-----------------------ADD       枪口火焰
+[State 2001]
+type = Explod
+triggerall = 1
+trigger1 =  AnimElem = 7  || AnimElem =  10   ||  AnimElem =  18
+trigger2 =  AnimElem = 26  || AnimElem =  34   ||  AnimElem =  37
+anim = 8245       ;
+pos = 85,-90
+scale = 0.3,0.3
+postype = P1
+ownpal = 1
+id = 8245            ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+[State 6100, Explod]               ; 地面 暗影
+type = Explod
+trigger1 = time = 0
+anim = 2459
+id = 2459
+postype = p1
+scale = 0.5,0.1
+pos = 0,0
+facing = 1
+bindtime = -1
+removetime = -2
+ownpal = 1
+;supermovetime = 9999
+;pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+sprpriority = -5;-2
+
+
+
+
+
+
+[State 0]                             ;----速度线
+type = Explod
+trigger1 = animelemtime(6) = 2
+anim = 7500
+id = 7500
+postype = back
+pos = 160,120
+removetime = 300
+scale = 0.9,0.6
+sprpriority = -50
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 0]                             ;----速度线 黑底
+type = Explod
+trigger1 = animelemtime(6) = 2
+anim = 7502
+id = 7502
+postype = back
+pos = 160,120
+;removetime = 220
+scale = 9,6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+;-----------------------explode     消除
+[State 0, RemoveExplod]
+type = RemoveExplod
+;trigger1 = time  = 1
+trigger1 =  root,numhelper(2003)>0
+trigger2 =  root,movetype = H
+id = 7500
+ignorehitpause = 1
+;persistent =
+
+;-----------------------explode     消除
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 =  root,movetype = H
+id = 7502
+ignorehitpause = 1
+;persistent =
+
+
+
+
+
+[State 0, BGPalFX]
+type = BGPalFX
+trigger1 = 1
+trigger1 = animelemtime(6) = 1
+time = 260
+add = -111,-111,-111
+;mul = 256,256,256
+;sinadd = 0,0,0,10
+;invertall = 0
+;color = 256
+ignorehitpause =  1
+persistent =  0
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+ignorehitpause =  1
+persistent =  0
+
+
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+value = 250
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+persistent = 0
+
+;[state a]
+;type = AssertSpecial
+;trigger1 = 1
+;flag = noshadow
+
+;---------------------[摟夁]
+;---------------------[摟夁]
+;[state a]
+;type = Trans
+;trigger1 = 1
+;trans = addalpha
+;alpha = 256,256
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+
+
+
+[State 600, 1];
+type = PlaySnd
+trigger1 =  AnimElem = 7  || AnimElem =  10   ||  AnimElem =  18
+trigger2 =  AnimElem = 26  || AnimElem =  34   ||  AnimElem =  37
+value = 8000, 17
+
+
+
+
+[State 6000, proj]
+type = Projectile
+trigger1 =  AnimElem = 7  || AnimElem =  10   ||  AnimElem =  18
+trigger2 =  AnimElem = 26  || AnimElem =  34   ||  AnimElem =  37
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil((root,fvar(22))*0.5+3),2
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound = -1                 ;ヒットした時の音（ｓ*,*にすると自分の音を使う）
+guardsound = s122, 0                ;ガードした時の音（同上）
+sparkno = s7006
+guard.sparkno = s7010
+sparkxy = 190+random%20,-90+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+guard.hittime = 19
+air.hittime = 19
+guard.ctrltime = 19
+airguard.ctrltime = 19
+
+ground.velocity = -5
+guard.velocity = -6
+air.velocity = -1.5,-5
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 2453
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2453         ; 1st
+projanim = 2453
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 11 ;3  ;15  ;18
+velocity = 12,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;---------------------------
+envshake.time = 6
+envshake.ampl = 3
+envshake.freq = 50                                                                                                                             ;root,fvar(22)>=4
+p2stateno = 2406 +10000*((helper(32000),var(22) > 0 || helper(32000),var(26) > 0 || helper(34000),var(56) >2000||(root,life/root,lifemax)<0.35)&& root,fvar(22)>=5 && root,var(57)=0)
+
+
+;[State 200, ChangeState]
+;type = ChangeState
+;trigger1 = AnimTime = 0
+;value = 26301
+;ctrl = 0
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 44
+trigger2 = time > 264
+
+
+
+;-------------【添加 helper】 ------------被召唤物   狂三   分身02-----
+
+[Statedef 2451]
+type = S
+ctrl = 0
+anim = 2451
+velset = 0,0
+movetype = A
+physics = N
+sprpriority = 2
+
+
+;-----------------------ADD       枪口火焰
+[State 2001]
+type = Explod
+trigger1 =  AnimElem = 7  || AnimElem =  12   ||  AnimElem =  17
+trigger2 =  AnimElem = 22  || AnimElem =  27  || AnimElem =  32
+anim = 8245       ;
+pos = 108,-90
+scale = 0.5,0.25
+postype = P1
+ownpal = 1
+id = 8245            ;
+bindtime = 1
+sprpriority = 3
+;removetime = 30
+velocity = 0,0
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+[State 6100, Explod]               ; 地面 暗影
+type = Explod
+trigger1 = time = 0
+anim = 2459
+id = 2459
+postype = p1
+scale = 0.5,0.1
+pos = 0,0
+facing = 1
+bindtime = -1
+removetime = -2
+ownpal = 1
+;supermovetime = 9999
+;pausemovetime = 9999
+IgnoreHitPause = 1
+persistent = 0
+sprpriority = -5;-2
+
+
+;---------------------[位置]
+[state a]
+type = posset
+trigger1 = time = 0
+y = 0
+ignorehitpause =  1
+persistent =  0
+
+[State 810, a];
+type = AttackDist
+trigger1 = 1
+value = 250
+
+[State 1000, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 2
+ignorehitpause = 1
+
+;[state a]
+;type = AssertSpecial
+;trigger1 = 1
+;flag = noshadow
+
+;---------------------[摟夁]
+;---------------------[摟夁]
+;[state a]
+;type = Trans
+;trigger1 = 1
+;trans = addalpha
+;alpha = 256,256
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+[State 200, 5]
+type = PlaySnd
+trigger1 =  0          ;------------ 0
+trigger1 =     AnimElem = 21
+value = 8000,120;121,0
+
+
+;-----------------------ADD
+[State 2001]
+type = Explod
+trigger1 = 0            ;------------ 0
+trigger1 = animelem = 33
+anim = 2351           ;
+pos = 0,0
+vel = 0.5,-0.5
+accel = 0,-0.1
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 2351               ;
+bindtime = 1
+sprpriority = 3
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+;pausemovetime = 999999999
+;supermovetime = 999999999
+;IgnoreHitPause = 1
+;persistent = 0
+
+
+[State 600, 1];
+type = PlaySnd
+trigger1 =  AnimElem = 7  || AnimElem =  12   ||  AnimElem =  17
+trigger2 =  AnimElem = 22  || AnimElem =  27  || AnimElem =  32
+value = 8000, 17
+
+
+[State 6000, proj]
+type = Projectile
+trigger1 =  AnimElem = 7  || AnimElem =  12   ||  AnimElem =  17
+trigger2 =  AnimElem = 22  || AnimElem =  27  || AnimElem =  32
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = ceil((root,fvar(22))*0.5+3),2
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound = -1;s400, 0                 ;ヒットした時の音（ｓ*,*にすると自分の音を使う）
+guardsound = s122, 0                ;ガードした時の音（同上）
+sparkno = s7006
+guard.sparkno = s7010
+sparkxy = 195+random%20,-90+random%20
+
+ground.slidetime = 19
+ground.hittime = 19
+guard.hittime = 19
+air.hittime = 19
+guard.ctrltime = 19
+airguard.ctrltime = 19
+
+ground.velocity = -5
+guard.velocity = -6
+air.velocity = -1.5,-5
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 2453
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 2453         ; 1st
+projanim = 2453
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 11 ;3  ;15  ;18
+velocity = 12,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1                                                                                                                              ;root,fvar(22)>=4
+p2stateno = 2406 +10000*((helper(32000),var(22) > 0 || helper(32000),var(26) > 0 || helper(34000),var(56) >2000||(root,life/root,lifemax)<0.35)&& root,fvar(22)>=5 && root,var(57)=0)
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 41
+trigger2 = time > 264
+
+
+
+
+
+;---------------------------------------------------------------------
+; FATEL KO 空间震
+;---------------------------------------------------------------------
+;---------------------------------------------------------------------
+;
+;---------------------------------------------------------------------
+[statedef 2500]
+type=S
+movetype=A
+physics=S
+anim=2400  - 1*( var(59)>0 && fvar(19)>0 )
+ctrl=0
+sprpriority=0
+poweradd=0
+velset=0,0
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=superpause
+trigger1=animelem=3
+time=28
+movetime=28
+anim=-1
+pos=0,0
+sound=s8000,30;-1
+darken= 180
+poweradd= 0
+ignorehitpause=1
+persistent = 0
+
+;-----------------------ADD            爆豆前景
+[State 2001]
+type = Explod
+trigger1 = animelemtime(3) = 0;7
+anim = 6001        ;
+pos = -17,-65
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 6001            ;
+bindtime = -1
+sprpriority = 5
+ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0]                             ;----速度线  6000
+type = Explod
+trigger1 = time = 1
+anim = 6000
+id = 6000
+postype = P1
+pos = 0,-90
+;removetime = 725
+scale = 0.5,0.5
+sprpriority = -50
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 0]                             ;----速度线 黑底
+type = Explod
+trigger1 = time = 1
+anim = 7502
+id = 7502
+postype = back
+pos = 160,120
+removetime = 38
+scale = 9,6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+
+
+[State 0, PowerAdd]
+type = PowerAdd
+trigger1 = animelem= 2
+value = -3000
+ignorehitpause = 1
+persistent = 0
+
+
+[state ]
+type=velset
+trigger1=(animelem=4,>=0)&&(animelem=12,<0)
+x=const(velocity.run.fwd.x)*2.2
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=0
+ignorehitpause=1
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = time <  39 + fvar(22)
+value = SCA
+time = 1
+ignorehitpause =  1
+
+[state ]
+type=hitdef
+trigger1= animelem=4
+;trigger1=(animelem=4,>=0)&&(animelem=12,<0)
+attr=S,SA
+animtype=hard
+damage=1,1
+hitflag=MAF
+guardflag=MA
+pausetime=2,4
+getpower=0,0
+sparkno=-1
+guard.sparkno=s7010
+sparkxy=-5, -75
+hitsound = S800,1
+guardsound=S121,0
+ground.type=high
+
+ground.slidetime=12
+ground.hittime=12
+
+ground.cornerpush.veloff=0
+ground.velocity=0,0
+air.velocity=0,0
+guard.velocity = -6
+airguard.velocity = -4,-4
+kill = 0
+p1stateno=2501
+p2stateno=2505
+
+
+[state ]
+type=velmul
+trigger1 = movecontact
+x=0.2
+ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1=!animtime
+value=0
+ctrl=1
+ignorehitpause=1
+
+
+;=-------------------------------------
+;=---;自身动作   前冲----------------------------
+[statedef 2501]
+type=S
+movetype=I
+physics=S
+anim=2401
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=timerfreeze
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=1
+x=const(velocity.run.fwd.x)*(2.5 + 1*(time > 5) + 1*(time > 10) + 1*(time > 15) + 1*(time > 20)    )
+ignorehitpause=1
+
+[state ]
+type=targetbind
+trigger1=numtarget
+pos=20,-80-enemynear,const(size.mid.pos.y)
+ignorehitpause=1
+
+
+
+[state ]                                ;选择超杀状态  FATEL KO
+type=changestate
+trigger1=frontedgedist<20
+value=2502  ;+ 100*(  (target,life < 0.5*target,lifemax)&&(target,ishelper = 0)  )
+ignorehitpause=1
+
+
+[State 700, 5100]
+type = SelfState
+trigger1 = time >= 600
+value = 5210       ;某些奇葩的地图 无限宽度 导致无法搬运
+
+
+;---------------------------------------------------------------------
+;  ;自身动作   放置       (空间震)
+;---------------------------------------------------------------------
+[statedef 2502]
+type=S
+movetype=I
+physics=N
+anim=2402
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=timerfreeze
+ignorehitpause=1
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = animelem = 2
+value = 490, 0
+
+
+[State 7777, BGM]
+type = PlaySnd
+trigger1 = animelem = 3
+value = 9552, 0
+ignorehitpause=1
+
+[State 7777, BGM]
+type     = VarSet
+trigger1 = animelem = 3
+var(32)  = 1450    -170
+supermovetime = 9999999
+pausemovetime = 9999999
+ignorehitpause=1
+
+
+
+
+
+
+[state ]
+type=velset
+trigger1=animelem=1
+x=0
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=4
+x=-7 -2
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+trigger1=animelem=4,>2
+x=0.9
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=7
+x=0
+y=0
+ignorehitpause=1
+
+[state ]
+type=posadd
+trigger1=(animelem=1,>=0)&&(animelem=2,<0)&&(frontedgedist<60)
+x=-(60-frontedgedist)
+ignorehitpause=1
+
+[state ]
+type=posadd
+trigger1=(animelem=1,>=0)&&(animelem=2,<0)&&(frontedgedist>60)
+x=frontedgedist-60
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=1
+y=0
+ignorehitpause=1
+
+[state ]
+type=targetbind
+trigger1=numtarget&&(animelem=1,>=0)&&(animelem=2,<0)
+pos=70,-80-enemynear,const(size.mid.pos.y)
+ignorehitpause=1
+
+
+
+[state ]
+type=changestate
+trigger1= animtime = 0
+value= 2503
+ctrl = 0  ; 0
+ignorehitpause=1
+
+
+
+
+
+;---------------------------------------------------------------------
+;  ;自身动作   召唤     (空间震)
+;---------------------------------------------------------------------
+[statedef 2503]
+type=S
+movetype=I
+physics=N
+anim=2503
+ctrl=0
+sprpriority=3
+poweradd=0
+movehitpersist=(name!="BlackPrincess_Tohka")
+hitdefpersist=(name!="BlackPrincess_Tohka")
+
+
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+[state ]
+type=superpause
+trigger1=animelem=1
+time=669
+movetime=669
+anim=-1
+pos=0,0
+sound=-1
+darken= 180
+poweradd= 0
+ignorehitpause=1
+persistent = 0
+
+
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = animelemtime(15) = 5 ;
+anim = 8234       ;
+pos = 0, -100 ;- 0.5*(p2dist Y)
+scale = 2,2
+postype = P1
+ownpal = 1
+id = 8234           ;
+bindtime = 1
+sprpriority = 4
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 999999
+supermovetime = 999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+[State 0]                             ;----黑圈 接 黑屏
+type = Explod
+trigger1 = animelemtime(15) = 8 ;
+anim = 7505
+id = 7505
+postype = back
+pos = 160,120
+;removetime = 220
+scale = 9,6
+sprpriority = 5
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+;-----------------------ADD        集气      下层
+[State 2001]
+type = Explod
+trigger1 = 1
+trigger1 = time = 1
+anim = 11209         ;
+pos = -6,-220
+scale = 2,2
+postype = P1
+ownpal = 1
+id = 11209           ;
+bindtime = 1
+sprpriority = -5
+removetime = 209
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 999999
+supermovetime = 999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;---------------------[空间震 警报文字 条]
+[state a];
+type = Helper
+trigger1 = time = 1
+id = 7507
+;name = "hit"
+pos = 0 , -190
+postype = back;p1
+stateno = 7507
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999999
+supermovetime = 99999999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+;---------------------[空间震 警报文字 条]
+[state a];
+type = Helper
+trigger1 = time = 1
+id = 7507
+;name = "hit"
+pos = 0 , 3
+postype = back;p1
+stateno = 7507
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999999
+supermovetime = 99999999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+;-----------------------ADD            背景残留火焰
+[State 2001]
+type = Explod
+trigger1 = animelemtime(17) = 70;7
+anim = 2508      ;
+pos = 0,0
+scale = 0.75,0.5
+postype = P1
+ownpal = 1
+id = 2508          ;
+bindtime = 1
+sprpriority = 3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------ADD            背景残留火焰     黑底
+[State 2001]
+type = Explod
+trigger1 = animelemtime(17) = 75;7
+anim = 8656      ;
+pos = 0,0
+scale = 3,1
+postype = P1
+ownpal = 1
+id = 8656        ;
+bindtime = 1
+sprpriority = -3
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+[State 0]                             ;----速度线   纵向
+type = Explod
+trigger1 = time = 1
+anim = 7506
+id = 7506
+postype = back
+pos = 160,120
+removetime = 725
+scale = 0.5,0.5;0.9,0.6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 0]                             ;----速度线 黑底
+type = Explod
+trigger1 = time = 1
+anim = 7509
+id = 7509
+postype = back
+pos = 160,120
+;removetime = 220
+scale = 9,6
+sprpriority = -52
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+[State 200, 5]                      ;----速度线 碎屏
+type = PlaySnd
+trigger1 = time = 726
+value = 8000,10
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0]                             ;----速度线 碎屏
+type = Explod
+trigger1 = time = 726
+anim = 7501
+id = 7501
+postype = back
+pos = 160,120
+;removetime = 220
+scale = 0.9,0.6
+sprpriority = -51
+supermovetime = -1
+;supermovetime = 9999
+;pausemovetime = 9999
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+
+
+
+
+[State 0]                             ;----速长篇动画素材 的黑框
+type = Explod
+trigger1 = time = 1 ;animelem = 16
+anim = 7508
+id = 7508
+postype = back  ;left;
+pos = 160,120
+;removetime = 220
+scale = 4.5,2.5
+sprpriority = 5
+supermovetime = 99999
+pausemovetime = 99999
+removeongethit = 1
+bindtime = -1
+ownpal = 1
+ignorehitpause = 1
+persistent = 0
+;persistent = 5
+
+;-----------------------ADD      长篇动画素材
+[State 2001]
+type = Explod
+;trigger1 = 0
+trigger1 = animelem = 16
+anim = 2509         ;
+pos = -55,-10;-240
+scale = 0.7,0.7
+postype = left;P1
+ownpal = 1
+id = 2509                 ;
+bindtime = -1
+sprpriority = 4
+;facing = 1
+;accel = 0.2,0
+;vel = 2.2,0
+ontop = 0
+supermovetime = 99999
+pausemovetime = 99999
+removeongethit = 1
+IgnoreHitPause = 1
+;persistent = 0
+
+
+[state ]
+type=nothitby
+trigger1=1
+value=SCA
+ignorehitpause=1
+
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+flag2=timerfreeze
+ignorehitpause=1
+
+
+
+
+[state ]
+type=velset
+trigger1=animelem=1
+x=-4
+y=-0.5;-0.5                      ;778899
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=5
+x=0
+y=0
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+x=0.9
+ignorehitpause=1
+
+
+
+
+[state ]
+type=posset
+trigger1=time = 0
+y=0
+ignorehitpause=1
+
+
+
+[state ]
+type=posset
+trigger1=animelem = 17
+y=0
+ignorehitpause=1
+
+[state ]
+type=helper
+trigger1 = 1        ;     【on/off】
+trigger1 = random < 333  ;random = [333,666]
+trigger1=(animelem=3)&&!numhelper(2552) &&!numhelper(2553)  &&!numhelper(2554)
+helpertype=normal
+name="aoligami03"
+id=2552
+stateno=2552
+pos=29,0
+postype=p1
+keyctrl=0
+ownpal=0
+facing=1
+supermovetime =  999999
+pausemovetime =  999999
+ignorehitpause=1
+
+
+[state ]
+type=helper
+trigger1 = 1         ;     【on/off】
+trigger1 = random >666
+trigger1=(animelem=3)&&!numhelper(2552) &&!numhelper(2553)  &&!numhelper(2554)
+helpertype=normal;player
+name="kurumi03"
+id=2553
+stateno=2553
+pos=29,0
+postype=p1
+keyctrl=0
+ownpal=0
+facing=1
+supermovetime =  999999
+pausemovetime =  999999
+ignorehitpause=1
+
+
+[state ]
+type=helper
+trigger1 = 1         ;     【on/off】
+trigger1=(animelem=3)&&!numhelper(2552) &&!numhelper(2553)  &&!numhelper(2554)
+helpertype=normal;player
+name="kotori03"
+id=2554
+stateno=2554
+pos=29,0
+postype=p1
+keyctrl=0
+ownpal=0
+facing=1
+supermovetime =  999999
+pausemovetime =  999999
+ignorehitpause=1
+
+
+;---------------------[对方状态]
+[State 801, 2]
+type = Targetstate
+trigger1 = 1
+trigger1 = animelem = 17        ;即死
+value = 2409
+ignorehitpause=1
+
+;------------- [对方脱离后的补充伤害01]
+[State 6000, proj]
+type = Projectile
+trigger1 = 1
+trigger1 =  AnimElemtime(17) = 2    ||  AnimElemtime(17) = 5    ||  AnimElemtime(17) = 8    ||AnimElemtime(17) = 11
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = -1;MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = 10,10
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound = -1
+guardsound = -1
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = 0,0
+
+ground.slidetime = 19
+ground.hittime = 19
+guard.hittime = 19
+air.hittime = 19
+guard.ctrltime = 19
+airguard.ctrltime = 19
+
+ground.velocity = -5
+guard.velocity = -6
+air.velocity = -1.5,-5
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 0
+air.fall = 1
+id = 25031
+kill = 0
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 25031        ; 1st
+projanim = 25031
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 2 ;3  ;15  ;18
+velocity = 12,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = -180,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+p2stateno = 2409
+
+
+;------------- [对方脱离后的补充伤害02]
+[State 6000, proj]
+type = Projectile
+trigger1 = 1
+trigger1 = AnimElemtime(17) = 3    ||  AnimElemtime(17) = 6    ||  AnimElemtime(17) = 9    ||AnimElemtime(17) = 12
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = -1;MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = 222,222
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound=-1
+guardsound=-1
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = 0,0
+
+ground.slidetime = 19
+ground.hittime = 19
+guard.hittime = 19
+air.hittime = 19
+guard.ctrltime = 19
+airguard.ctrltime = 19
+
+ground.velocity = -1.5,-44
+guard.velocity = -6
+air.velocity = -1.5,-44
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 25032
+kill = 1
+guard.kill = 1
+yaccel = 3
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 25032        ; 2nd
+projanim = 25031
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 2 ;3  ;15  ;18
+velocity = 12,0 ; 0,0
+remvelocity = 0,0
+projhits = 9
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = -180,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 2409
+
+
+;------------- [对方脱离后的补充伤害03]
+[State 6000, proj]
+type = Projectile
+trigger1 = 1
+trigger1 = AnimElemtime(17) = 4    ||  AnimElemtime(17) = 7    ||  AnimElemtime(17) = 10    ||AnimElemtime(17) = 13
+;trigger1 = AnimElemtime(3) > 0 ; && AnimElemtime(6) < 2
+attr = S,HP
+hitflag = MAF;F
+guardflag = -1;MA
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = high
+air.type = high
+damage = 5000,5000
+getpower = 50,5
+givepower = 50,5
+pausetime = 2,12
+guard.pausetime = 10,10
+
+hitsound=-1
+guardsound=-1
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = 0,0
+
+ground.slidetime = 19
+ground.hittime = 19
+guard.hittime = 19
+air.hittime = 19
+guard.ctrltime = 19
+airguard.ctrltime = 19
+
+ground.velocity = -1.5,-44
+guard.velocity = -6
+air.velocity = -1.5,-44
+airguard.velocity = -3,-5
+
+ground.cornerpush.veloff = 0
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 25033
+kill = 1
+guard.kill = 1
+yaccel = 3
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 0,60,180
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 25033        ; 3rd
+projanim = 25031
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 2 ;3  ;15  ;18
+velocity = 12,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = -180,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 2409
+
+
+
+
+
+[State 1020, 4]
+type = EnvShake
+trigger1 =  animelem = 17
+time = 45
+ampl = 12
+freq = 95
+phase = 95
+ignorehitpause=1
+
+[State 2000, 6];
+type = Playsnd
+trigger1 =   animelem = 17
+value = 8000,20
+
+[State 2000, 6];
+type = Playsnd
+trigger1 =   animelem = 13
+value = 9253,0
+;ignorehitpause=1
+
+[state ]
+type=changestate
+trigger1= animtime = 0
+value= 0
+ctrl = 1  ; 0
+ignorehitpause=1
+
+
+
+;---------------------------------------------------------------------
+;  ;被召唤物     折纸     (空间震)
+;---------------------------------------------------------------------
+[statedef 2552]
+type=S
+movetype=I
+physics=N
+anim=2552
+ctrl=0
+sprpriority=2
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=8
+x=-4
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+x=0.9
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=10
+x=0
+ignorehitpause=1
+
+
+[state ]
+type=posset
+trigger1=time = 0
+y=-10
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=animelem = 16
+y=0
+ignorehitpause=1
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 19
+;trigger2 = time > 222
+
+
+;---------------------------------------------------------------------
+;  ;被召唤物     狂三    (空间震)
+;---------------------------------------------------------------------
+[statedef 2553]
+type=S
+movetype=I
+physics=N
+anim=2553
+ctrl=0
+sprpriority=2
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+
+[state ]
+type=velset
+trigger1=animelem=8
+x=-4
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+x=0.9
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=10
+x=0
+ignorehitpause=1
+
+
+[state ]
+type=posset
+trigger1=time = 0
+y=-10
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=animelem = 16
+y=0
+ignorehitpause=1
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 19
+;trigger2 = time > 222
+
+
+
+;---------------------------------------------------------------------
+;  ;被召唤物     琴里    (空间震)
+;---------------------------------------------------------------------
+[statedef 2554]
+type=S
+movetype=I
+physics=N
+anim=2554
+ctrl=0
+sprpriority=2
+
+[state ]
+type=assertspecial
+trigger1=1
+flag=noautoturn
+ignorehitpause=1
+
+
+[state ]
+type=velset
+trigger1=animelem=8
+x=-4
+ignorehitpause=1
+
+[state ]
+type=velmul
+trigger1= vel x != [-0.5,0.5]
+x=0.9
+ignorehitpause=1
+
+[state ]
+type=velset
+trigger1=animelem=10
+x=0
+ignorehitpause=1
+
+
+[state ]
+type=posset
+trigger1=time = 0
+y=-10
+ignorehitpause=1
+
+[state ]
+type=posset
+trigger1=animelem = 16
+y=0
+ignorehitpause=1
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = animelem = 19
+;trigger2 = time > 222
+
+
+;----------------------------------------------------------------------
+;---------------------------------------------------------
+;-------------【添加 helper】 ------------多弹头 刚发射
+
+[Statedef 22651]
+type = A
+ctrl = 0
+anim = 22651
+velset = 5,0
+movetype = I
+physics = N
+sprpriority = 3
+
+
+;-----------------------爆炸的图片    发射的子弹
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 22654
+pos = 0,0
+vel = 0.5,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 22654
+bindtime = -1
+sprpriority = 4
+;ontop = 1
+;removeongethit = 1
+;supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+[State 0, ChangeState]
+type = ChangeState
+trigger1 = time > 2
+trigger1 =   (EnemyNear(var(55)),pos x - pos x)*facing  < 40
+trigger2 = time > 90
+value = 22655    ;-3*(root,fvar(19)=0)    ; 防止卡住对方
+ctrl = 0
+;anim =
+ignorehitpause = 1
+;persistent =
+
+
+[State 320, 无敌]
+type = Nothitby
+trigger1 = 1
+value = SCA
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = time = 2
+x = 10
+
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = time = 4
+x = 15
+
+
+
+;---------------------[堏摦]
+[state a]
+type = veladd
+trigger1 = 0
+y = 0.2
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = time > 120
+IgnoreHitPause = 1
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;-------------【添加 helper】 --------------------多弹头 爆炸      ;前者 非带入
+
+[Statedef 22652]
+type = A
+ctrl = 0
+anim = 22652
+;velset = 0,0
+movetype = A
+physics = N
+sprpriority = 3
+
+
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = time > 0
+id = 22654
+ignorehitpause = 1
+;persistent =
+
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+;Trigger1 = animelemtime(5)> 0    &&    animelemtime(8)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = enemynear,statetype != L
+Trigger1 = p2dist x =[-70,70]
+id = 7006
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7006
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+
+;------------------;------------------;------------------;------------------初始爆炸
+;-----------------------爆炸的图片           漂亮的火焰
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8263
+pos = 0,0
+vel = 0.5,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8263
+bindtime = 1
+sprpriority = 4
+;ontop = 1
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------爆炸的图片    ;7000
+[State 2001]
+type = Explod
+trigger1 = time = 2
+anim = 7000
+pos = 0,0
+vel = 0.5,0
+scale = 0.8,0.8
+postype = P1
+ownpal = 1
+id = 7000
+bindtime = 1
+sprpriority = 5
+;ontop = 1
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = root,alive
+trigger1 =  time = 3
+anim = 8233       ;
+pos = -12,2
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+[State 320, 无敌]
+type = Nothitby
+trigger1 = 1
+value = SCA
+
+[state a]
+type = angledraw
+trigger1 = 1
+scale = 1,1
+
+;---------------------[堏摦]
+[state a]
+type = velmul
+trigger1 = vel x != [-0.5,0.5]
+trigger1 = time > 1
+trigger1 = time < 50
+x = 0.7
+y = 0.7
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = time = 10
+x = 0
+y = 0
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+[State 1300, PlaySnd]
+type = PlaySnd
+trigger1 = time = 1
+value = s8000,20
+ignorehitpause = 1
+persistent = 0
+
+
+
+[state a]
+type = envshake
+trigger1 = time = 3
+time = 30
+freq = 90
+ampl = 10
+
+
+
+[State 310, proj]                   ;f 22652     ;前者 非带入
+type = Projectile
+;triggerall = var(4) = 1
+;trigger1 = root,fvar(22) >= 1    ;狂级
+trigger1 = time = 4    ||  time = 8
+attr = A,NP
+hitflag = MAF
+guardflag = M
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil((root,fvar(22))*8+40),15
+getpower = 25,5
+pausetime = 12,18   ;12
+guard.pausetime = 10,10
+
+hitsound   = s8000,7
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 18
+ground.hittime = 18
+guard.hittime = 14
+air.hittime = 18
+guard.ctrltime = 14
+airguard.ctrltime = 14
+
+ground.velocity = -0.5,-8.5
+guard.velocity = -2.2
+air.velocity = -0.5,-8.5  +1*(enemynear,pos Y < - 35)   +1*(enemynear,pos Y < - 70)
+airguard.velocity = -1.5,-3
+
+ground.cornerpush.veloff = -4.4
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 22653
+kill = 1
+guard.kill = 0
+yaccel = 0.45
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 180,60,0
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 22653            ; 1st
+projanim = 22653
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 11 ;18      挡身结束 为 13  保险+1 = 14
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = time > 9
+IgnoreHitPause = 1
+
+
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+;-------------【添加 helper】 --------------------多弹头 爆炸     后者 带入
+
+[Statedef 22655]
+type = A
+ctrl = 0
+anim = 22652
+;velset = 0,0
+movetype = A
+physics = N
+sprpriority = 3
+
+
+
+
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = time > 0
+id = 22654
+ignorehitpause = 1
+;persistent =
+
+
+
+;---------------------[火花]
+[state a];
+type = Helper
+;Trigger1 = ProjHit8669 = 1
+Trigger1 = 1
+;Trigger1 = animelemtime(5)> 0    &&    animelemtime(8)< 0
+Trigger1 = enemynear,movetype = H
+Trigger1 = enemynear,statetype != L
+Trigger1 = p2dist x =[-70,70]
+id = 7006
+;name = "hit"
+pos = -10+random%20,-55-random%20  - 0.5*(p2dist Y)
+postype = p2
+stateno = 7006
+ownpal = 1
+bindtime = 1
+helpertype = normal
+pausemovetime = 99999
+supermovetime = 99999
+persistent = 0
+ignorehitpause = 1
+keyctrl = 0
+
+
+
+;------------------;------------------;------------------;------------------初始爆炸
+;-----------------------爆炸的图片       漂亮的火焰
+[State 2001]
+type = Explod
+trigger1 = time = 1
+anim = 8263
+pos = 0,0
+vel = 0.5,0
+scale = 0.5,0.5
+postype = P1
+ownpal = 1
+id = 8263
+bindtime = 1
+sprpriority = 4
+;ontop = 1
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+;-----------------------爆炸的图片    ;7000
+[State 2001]
+type = Explod
+trigger1 = time = 2
+anim = 7000
+pos = 0,0
+vel = 0.5,0
+scale = 0.8,0.8
+postype = P1
+ownpal = 1
+id = 7000
+bindtime = 1
+sprpriority = 5
+;ontop = 1
+;removeongethit = 1
+pausemovetime = 99999
+supermovetime = 99999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+
+;-----------------------ADD        黑圈
+[State 2001]
+type = Explod
+trigger1 = root,alive
+trigger1 =  time = 3
+anim = 8233       ;
+pos = -12,2
+scale = 1,1
+postype = P1
+ownpal = 1
+id = 8233           ;
+bindtime = 1
+sprpriority = -5
+;removetime = 30
+velocity = 0,0
+;ontop = 1
+;facing = ifelse(vel X < 0,-1,1)
+removeongethit = 1
+pausemovetime = 999999999
+supermovetime = 999999999
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+
+[State 320, 无敌]
+type = Nothitby
+trigger1 = 1
+value = SCA
+
+
+
+;---------------------[堏摦]
+[state a]
+type = velmul
+trigger1 = vel x != [-0.5,0.5]
+trigger1 = time > 1
+trigger1 = time < 50
+x = 0.7
+y = 0.7
+
+;---------------------[堏摦]
+[state a]
+type = velset
+trigger1 = time = 10
+x = 0
+y = 0
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+[State 1300, PlaySnd]
+type = PlaySnd
+trigger1 = time = 1
+value = s8000,20
+ignorehitpause = 1
+persistent = 0
+
+
+
+[state a]
+type = envshake
+trigger1 = time = 3
+time = 30
+freq = 90
+ampl = 10
+
+
+
+[State 310, proj]                   ;第 0 颗
+type = Projectile
+;triggerall = var(4) = 1
+;trigger1 = root,fvar(22) >= 1    ;狂级
+trigger1 = time = 4
+attr = A,NP
+hitflag = MAF
+guardflag = M
+animtype = Medium
+air.animtype = back
+fall.animtype = back
+ground.type = low
+air.type = low
+damage = ceil((root,fvar(22))*8+40),15
+getpower = 25,5
+pausetime = 2,8;12
+guard.pausetime = 10,10
+
+hitsound   = s8000,7
+guardsound = s121,0
+sparkno = s-1
+guard.sparkno = s7010
+sparkxy = -10+random%20,-54+random%20
+
+ground.slidetime = 18
+ground.hittime = 18
+guard.hittime = 14
+air.hittime = 18
+guard.ctrltime = 14
+airguard.ctrltime = 14
+
+ground.velocity = -0.5,-8.5
+guard.velocity = -2.2
+air.velocity = -0.5,-8.5  +1*(enemynear,pos Y < - 35)   +1*(enemynear,pos Y < - 70)
+airguard.velocity = -1.5,-3
+
+ground.cornerpush.veloff = -4.4
+air.cornerpush.veloff = 0
+down.cornerpush.veloff = -4.4
+guard.cornerpush.veloff = -4.4
+airguard.cornerpush.veloff = 0
+fall.recover = 0
+;fall.recovertime = ceil(fvar(6))
+forcestand = 0
+fall = 1
+air.fall = 1
+id = 22656
+kill = 1
+guard.kill = 0
+yaccel = 0.4
+;-----------color change-------------
+palfx.time = 30
+palfx.sinadd = 42,42,42,12
+palfx.add = 180,60,0
+palfx.color = 0
+palfx.invertall = 1
+;-----------------;-----------------proj
+sprpriority = 4
+;envshake.time = 10
+;envshake.ampl = -3
+projID = 22656            ; 1st
+projanim = 22653
+projhitanim = 9998
+projremanim = 9998
+projcancelanim = 9998
+projscale = 0.5,0.5
+projremove = 1
+projremovetime = 14 ;18      挡身结束 为 13  保险+1 = 14
+velocity = 0,0 ; 0,0
+remvelocity = 0,0
+projhits = 1
+projpriority = 1
+projsprpriority = 3
+;projedgebound = 200        ;射程有关
+;projstagebound = 200        ;射程有关
+offset = 0,0
+postype = p1
+projshadow = 0,0,0
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+;p2stateno = 3221        ;在-2里 带入
+
+
+
+
+
+;---------------------[]
+[state destroyself]
+type = destroyself
+trigger1 = time > 9
+IgnoreHitPause = 1
+
+
+
+
+;===============================================================================================
+;---------------------------------------------------------------------------
+;普通浮空的带入       (自带de 受身 动作)
+[Statedef 26911]
+type    = A
+movetype= I
+physics = N
+;velset = -3,10.5
+velset = -0.5,-5
+sprpriority = 1
+
+[State 0, 消除帮助物体]
+type=changestate
+trigger1=ishelper ;+(name!="BlackPrincess_Tohka")
+value=6919
+ignorehitpause=1
+
+
+[State 0, Turn]        ;自动转身
+type = Turn
+trigger1 =  time = 0
+trigger1 =  (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, PlayerPush]
+type = PlayerPush
+trigger1 = 1
+value = 1     ;    碰撞  =1   ,无碰撞 = 0
+
+
+[State 0, Explod]
+type = Explod
+trigger1= time = 1
+anim = 6911
+id = 6911
+pos = 0,-65
+scale = 0.75,0.75
+postype = p1
+bindtime = -1
+removetime = -2
+sprpriority = 2
+ignorehitpause = 1
+removeongethit = 0
+ownpal = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+[State 5210, green]
+type = PalFX
+trigger1 = time <= 10
+trigger1 = time%2 = 0
+time = 1
+add = 222,12,222
+
+
+
+;[State 0, PosSet]          ;防止 卡在空中
+;type = PosSet
+;trigger1 = time = 0
+;trigger1 = pos Y > -5
+;y = -5
+;ignorehitpause = 1
+
+
+
+[State 200, 1];
+type = PlaySnd
+trigger1 = animelem = 2
+value = 6911,0 ; 123, 0
+
+
+[State 1];
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 9 ;5   + ceil(0.5*fvar(22))
+Ignorehitpause = 1
+
+
+
+
+
+
+[State 210, Width];画面端の押し戻し判定
+type = Width
+trigger1 = 1;animelem = 1
+edge = 20,20
+
+
+
+[State 820, 1]
+type = ChangeAnim;2
+Trigger1 = Time = 0
+value = 5210
+Ignorehitpause = 1
+
+[State 820, 1]
+type = PosFreeze
+trigger1 = Time >= 0
+trigger1 = Time < 2
+value = 1
+Ignorehitpause = 1
+
+[state a]
+type = velset
+trigger1 = Time = 2  ;animelem = 3
+x = -1.5
+y = -3.5 + 0.5*(pos Y < -25)  + 0.5*(pos Y < -50)  ;+ 0.5*(pos Y < -75)
+Ignorehitpause = 1
+
+[State 821, 1] ;偙傟偼廳椡偙傟偼枅僼儗乕儉帠偵0.4偺椡偑壛傢傝傑偡
+type = VelAdd
+Trigger1 = Time > 2    ;animelemtime(3) > 0
+y = 0.5   +0.1*(time > 20)   +0.1*(time > 30)  +0.1*(time > 40)
+Ignorehitpause = 1
+
+
+
+[State 821, 3]
+type = SelfState
+triggerall = time > 2
+triggerall = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 52
+;Ignorehitpause = 1
+
+
+[State 820, 1]            ;防止卡住
+type = Selfstate
+trigger1 = time > 180
+value = 5210
+ignorehitpause=1
+
+
+[State 600, 4]
+type = ChangeState
+triggerall = !Var(59)
+triggerall = Alive   &&   RoundState = 2  && !IsHelper
+triggerall = command = "a"
+triggerall = statetype = A
+trigger1 = time > 15
+value = 600
+ctrl = 0
+
+
+[State 600, 4]
+type = ChangeState
+triggerall = !Var(59)
+triggerall = Alive   &&   RoundState = 2  && !IsHelper
+triggerall = command = "b"
+triggerall = statetype = A
+trigger1 = time > 15
+value = 610
+ctrl = 0
+
+
+
+[State 600, 4]
+type = ChangeState
+triggerall = !Var(59)
+triggerall = Alive   &&   RoundState = 2  && !IsHelper
+triggerall = command = "c"
+triggerall = statetype = A
+trigger1 = time > 15
+value = 620
+ctrl = 0
+
+
+
+
+ ;---------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;【核心】【擦弹】的 帮助物体
+;---------------------------------------------------------------------------
+[Statedef 6344]
+type = A
+Movetype = H
+ctrl = 0
+SprPriority = 1
+
+[state -2]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+Flag2 = invisible
+
+[State 1002,1]
+type = playerpush
+trigger1 = 1
+value = 0
+
+[State 45]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+[State 10000]                                      ;消失
+type = destroyself
+
+trigger1 = PrevStateNo = 6345 ;|| PrevStateNo = 347             ;如果是 345 或者 347 就直接消失了
+;;;;trigger2 = var(41) != EnemyNear,AnimelemNo(0)                  ;打开这一条就是【相杀】，不打开就是【霸体】
+;trigger2 = Root,var(42) >0                                         ;霸体层数用尽之前才会自灭，迎来一个新的无敌帮助物
+trigger2 = PrevStateNo = 6346 ;|| PrevStateNo = 348             ;346的话，如果  VAR 1  不等于对方动作的 图列号  就消失了
+trigger3 = Root,MoveType = H                                  ;如果被击中 就消失了
+trigger4 = Root,var(43) = 0
+
+
+
+;---------------------------------------------------------------------------
+;【核心】【擦弹】的 帮助物体
+;---------------------------------------------------------------------------
+[Statedef 6345]
+type = A
+Movetype = H
+ctrl = 0
+anim = 6345
+SprPriority = 1
+
+;[State 250, 2]                        ; var 41 =敌人当前动作号 的 第几幅图
+;type = VarSet
+;trigger1 = 1
+;var(41) = EnemyNear,AnimelemNo(0)
+;IgnoreHitPause = 1
+;persistent = 1
+
+[state -2]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+
+[state 300]
+type = Posset
+trigger1 = 1
+X = Root,Pos X
+Y = Root,Pos Y
+
+[State 1002,1]        ;可以穿人
+type = playerpush
+trigger1 = 1
+value = 0
+
+[State 45]                   ;1-2帧间隔
+type = NotHitBy
+trigger1 = time = 0;[0,1]
+value = SCA
+time = 4  ;3                **********************
+IgnoreHitPause = 1
+persistent = 1
+
+[State 45]              ;被AT 打中？  否
+type = NotHitBy
+trigger1 = 1
+value2 = ,AT
+time = 2
+IgnoreHitPause = 1
+persistent = 1
+
+[State -2]                ;被 AA AP 打中后  转入 6346
+type = HitOverride
+trigger1 = 1
+attr = SCA,AA,AP;,AT
+stateno = 6346
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+[State 10000]                              ;时间超过0就没了 所以很可能看不到     因为转入 344  ，而344中令其直接消失
+type = ChangeState
+triggerall = time != [0,4]          ;1        **********************
+trigger1 = Root,var(43) = 0 ;|| Root,var(40) = 2
+;trigger2 = Root,var(42) = 0
+value = 6344
+
+[State 10000]                                      ;消失
+type = destroyself
+trigger1 = Root,MoveType = H
+trigger2 = Root,var(43) = 0
+
+;---------------------------------------------------------------------------
+;【擦弹】的帮助物
+;---------------------------------------------------------------------------
+[Statedef 6346]
+type = A
+Movetype = H
+ctrl = 0
+anim = 6346    ;  + 1*(root,statetype = A)
+SprPriority = 1
+
+
+
+
+[State -2]                            ;播放 【招架】的 特效
+Type = Helper
+Trigger1 = time = 0
+Trigger1 = NumHelper(6349) <= 6  ; 9  ; 4
+StateNo = 6349
+ID = 6349
+name = "cadan_efect"
+PosType = P1
+Pos = -15+random%30,-100+random%50
+scale = 0.75,0.75
+Ownpal = 1
+IgnoreHitPause = 1
+Persistent = 0
+SuperMoveTime = 999999999999
+PauseMoveTime = 999999999999
+
+
+
+
+[state a]
+type = envshake
+trigger1 = time = 0
+time = 8
+freq = 60
+ampl = -5
+
+
+[state a]                                ;暂停   几帧
+type = pause
+trigger1 = time = 0
+time = 2 ;3
+
+[state -2]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[state 300]
+type = Posset
+trigger1 = 1
+X = Root,Pos X
+Y = Root,Pos Y
+
+[State 1002,1]              ;可以 穿人
+type = playerpush
+trigger1 = 1
+value = 0
+
+[State 45]                   ;1-2帧间隔
+type = NotHitBy
+trigger1 = time = 0;[0,1]
+value = SCA
+time = 4  ;1                **********************
+IgnoreHitPause = 1
+persistent = 1
+
+[State 45]              ;被AT 打中？  否
+type = NotHitBy
+trigger1 = 1
+value2 = ,AT
+time = 2
+IgnoreHitPause = 1
+persistent = 1
+
+[State -2]                    ;继续产生 1346
+type = HitOverride
+trigger1 = 1
+attr = SCA,AA,AP;,AT
+stateno = 6346
+time = 1
+IgnoreHitPause = 1
+persistent = 1
+
+[State 10000]                    ;时间超过0就没了   所以很可能看不到     转入 344
+type = ChangeState
+triggerall = time != [0,4]    ;1        **********************
+trigger1 = Root,var(43) = 0 ;|| Root,var(40) = 2
+value = 6344
+
+[State 10000]                                      ;消失
+type = destroyself
+trigger1 = Root,MoveType = H
+trigger2 = Root,var(43) = 0
+
+
+
+;================
+;==================【擦弹】【特效】  ===============;================;================
+;================
+[Statedef 6349]
+type = A
+Movetype = I
+Anim = 9998
+ctrl = 0
+SprPriority = 2
+
+;-----------------------ADD     紫圈
+[State 2001]
+type = Explod
+trigger1 = time = 0
+anim = 6349              ;
+pos = -5+ random%10,-15+ random%20
+scale = 0.35,0.35
+postype = P1
+ownpal = 1
+id = 6349                 ;
+bindtime = -1
+sprpriority = 3
+;accel = 0.2,0
+;vel = 2.2,0
+;ontop = 1
+supermovetime = 99999
+pausemovetime = 99999
+;removeongethit = 1
+IgnoreHitPause = 1
+persistent = 0
+
+
+
+[State -2, 1]
+type = PlaySnd
+trigger1 = time = 1
+value = s122,0 +(random % 2)
+channel = 1
+voulme = 440
+;lowpriority = 1
+IgnoreHitPause = 1
+persistent = 1
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 0
+x = 0.5*(root,vel x)
+y = 0.5*(root,vel y)
+ignorehitpause = 1
+;persistent =
+
+ [State 0, VelMul]
+type = VelMul
+trigger1 = 1
+x = 0.9
+y = 0.9
+ignorehitpause = 1
+;persistent =
+
+[state -2]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 1002,1]
+type = playerpush
+trigger1 = 1
+value = 0
+
+[State 45]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 10000]
+type = destroyself
+trigger1 = time >= 30
+
+;==================【擦弹】特效EDND===============
+
+
+;===============================================================================================
+;===============================================================================================
+
+[statedef 6919]        ;将对方被挡身的helper带入并消除explod
+type=U
+movetype=U
+physics=U
+[state ]
+type=removeexplod
+trigger1=1
+ignorehitpause=1
+[state ]
+type=selfstate
+trigger1=!ishelper
+value=5210
+ignorehitpause=1
+[state ]
+type=destroyself
+trigger1=1
+ignorehitpause=1
+
+;===============================================================================================
+;===============================================================================================
+;-------------- Generated by Fighter Factory --------------
+
+;--------------------- Variable List ----------------------
+
+; Var(0) - StateDef 345, 1345, 1346
+; Var(2) - StateDef 180, 190
+; Var(4) - StateDef -2
+; Var(6) - StateDef -2
+; Var(10) - StateDef -2
+; Var(13) - StateDef -2
+; Var(15) - StateDef -2
+; Var(16) - StateDef -2
+; Var(20) - StateDef -2
+; Var(22) - StateDef 206
+; Var(31) - StateDef 1346, 430, 620, -2
+; Var(35) - StateDef -2
+; Var(36) - StateDef -2
+; Var(37) - StateDef -2
+; Var(40) - StateDef 2800, 210, 220, 290, 430, 600, 610, 605, 1000, -2
+; Var(42) - StateDef 2800, 346, 210, 220, 290, 430, 600, 610, 605, 1000, -2
+; Var(43) - StateDef 620, -2
+; Var(45) - StateDef 2600, 2700, 2800, 206, 290, 606, 1000, 8010, -2
+; Var(46) - StateDef -2
+; Var(48) - StateDef -2
+; Var(49) - StateDef -2
+; Var(51) - StateDef -2
+; Var(59) - StateDef -3
+
+;--------------------- Float Variable List ----------------------
+
+; fVar(17) - StateDef -2
+; fVar(18) - StateDef -3
+; fVar(19) - StateDef -3
+; fVar(22) - StateDef -2
+; fVar(24) - StateDef -2

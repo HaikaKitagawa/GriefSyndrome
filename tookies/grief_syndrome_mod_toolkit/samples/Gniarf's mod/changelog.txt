@@ -1,0 +1,4 @@
+-first mod ever !
+-level cap raised to 2 000 000
+-tiro final cost halved
+-homura's heavy machinegun's clipsize raised to 100 bullets

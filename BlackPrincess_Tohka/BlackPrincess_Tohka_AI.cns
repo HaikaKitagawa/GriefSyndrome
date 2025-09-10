@@ -1,0 +1,3435 @@
+[Statedef -3]
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+;━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[State -3, AI启动用]
+type=helper
+trigger1=!NumHelper(10000)
+trigger1=roundstate=2
+trigger1=alive
+trigger1=!var(59)
+trigger1=(PrevStateNo = [190,192]) || PrevStateNo = 5900
+trigger1=ctrl&&stateno=0
+helpertype=normal
+name="AI"
+stateno=10000
+ID=10000
+pos=9999,9999
+keyctrl=1
+pausemovetime=2147483647
+supermovetime=2147483647
+persistent = 0
+
+[State -3, ↑が余計なことしないように]
+type=changestate
+trigger1= ishelper(10000)
+trigger1= stateno!=10000
+value=10000
+
+[State -1, AIフラグセット]
+type = VarSet
+triggerall = !var(59)
+triggerall = RoundState = 2; && RoundState != 1
+trigger1 = Command = "AI0"
+trigger2 = Command = "AI1"
+trigger3 = Command = "AI2"
+trigger4 = Command = "AI3"
+trigger5 = Command = "AI4"
+trigger6 = Command = "AI5"
+trigger7 = Command = "AI6"
+trigger8 = Command = "AI7"
+trigger9 = Command = "AI8"
+trigger10 = Command = "AI9"
+trigger11 = Command = "AI10"
+trigger12 = Command = "AI11"
+trigger13 = Command = "AI12"
+trigger14 = Command = "AI13"
+trigger15 = Command = "AI14"
+trigger16 = Command = "AI15"
+trigger17 = Command = "AI16"
+trigger18 = Command = "AI17"
+trigger19 = Command = "AI18"
+trigger20 = Command = "AI19"
+trigger21 = Command = "AI20"
+trigger22 = Command = "AI21"
+trigger23 = Command = "AI22"
+trigger24 = Command = "AI23"
+trigger25 = Command = "AI24"
+trigger26 = Command = "AI25"
+trigger27 = Command = "AI26"
+trigger28 = Command = "AI27"
+trigger29 = Command = "AI28"
+trigger30 = Command = "AI29"
+trigger31 = Command = "AI30"
+trigger32 = Command = "AI31"
+trigger33 = Command = "AI32"
+trigger34 = Command = "AI33"
+trigger35 = Command = "AI34"
+trigger36 = Command = "AI35"
+trigger37 = Command = "AI36"
+trigger38 = Command = "AI37"
+trigger39 = Command = "AI38"
+trigger40 = Command = "AI39"
+trigger41 = Command = "AI40"
+trigger42 = Command = "AI41"
+trigger43 = Command = "AI42"
+trigger44 = Command = "AI43"
+trigger45 = Command = "AI44"
+trigger46 = Command = "AI45"
+trigger47 = Command = "AI46"
+trigger48 = Command = "AI47"
+trigger49 = Command = "AI48"
+trigger50 = Command = "AI49"
+trigger51 = Command = "AI50"
+trigger52 = numhelper(10000)
+trigger52 = Helper(10000),var(59)
+
+trigger53 = (Palno =  [8,12]  )   ||   (Palno =  [3,6]   )      ;  按P数开关
+;trigger54 = 1                                                   ; 时常开关
+var(59) = 5                   ;
+
+IgnoreHitPause = 1
+
+
+
+
+
+;----------------------------------------------------------------------
+;----------------------------------------------------------------------
+[State -3,设定对方是几号敌人]
+type = VarSet
+triggerall = RoundState = 2
+trigger1 = NumEnemy = 1
+trigger2 = NumEnemy = 2
+trigger2 = EnemyNear(0),Life > 0
+var(55) = 0
+ignorehitpause = 1
+
+[State -3, 设定对方是几号敌人]
+type = VarSet
+triggerall = RoundState = 2
+triggerall = NumEnemy = 2
+trigger1 = EnemyNear(0),Life <= 0
+trigger2 = EnemyNear(0),alive = 0
+var(55) = 1
+ignorehitpause = 1
+
+
+
+
+ ;===============;===============;===============
+;===============【特殊时长记录】===========
+;===============;===============;===============
+ [State -3, v17];
+type = varset
+triggerall = EnemyNear(var(55)),ctrl = 0
+triggerall = var(17) <=3
+triggerall = var(49) = 0
+;triggerall = EnemyNear(var(55)),stateno != 2401
+trigger1 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    -  54= 1;[-1,1]
+trigger2 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    - 100= 1;[-1,1]
+trigger3 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    - 120= 1;[-1,1]
+trigger4 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    -  88= 1;[-1,1]
+
+trigger5 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime         > 300 ;超过5秒
+
+;trigger10 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    - (-1)= 1;[-1,1]
+;trigger11 =  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime    -  30= 1;[-1,1]
+var(17) = 2;1 + 2*(var(17)=0)
+IgnoreHitPause = 1
+pausemovetime=2147483647
+supermovetime=2147483647
+
+
+[State -3, v17];                 ,
+type = varadd
+trigger1 = var(17) > 0
+var(17) = -1
+IgnoreHitPause = 1
+pausemovetime=2147483647
+supermovetime=2147483647
+
+;===============;===============;===============
+;--------【记下 可以让敌人进入的挨打状态 记录】--------------     jilu
+;===============;===============;===============
+
+;===========;===========;===========;
+[State -3, enemy is not hurt]               ; fvar(19) 对方 是否  挨打
+type = varset
+trigger1 = fvar(19) > 0
+;trigger1 = EnemyNear(var(55)),Movetype != H
+;trigger1 = EnemyNear(var(55)), stateno != [5000,5099]
+;trigger1 = EnemyNear(var(55)), stateno != [251,253]
+;trigger1 = EnemyNear(var(55)), stateno != [411,419]
+;trigger1 = EnemyNear(var(55)), stateno != 12851
+;trigger1 = EnemyNear(var(55)), stateno != 1021
+fvar(19) = 0
+IgnoreHitPause = 1
+
+
+[State -3, enemy is hurt]
+type = varset                                             ;普通的   挨打
+triggerall = fvar(19) != 1
+triggerall = EnemyNear(var(55)),Movetype = H
+trigger1 = EnemyNear(var(55)), stateno = [5000,5099] ;[5000,5099]
+trigger2 = EnemyNear(var(55)), stateno = [3211,3214]    ;  挡身之后选择
+trigger3 = EnemyNear(var(55)), stateno = [3221,3229]   ; 琴里   折纸远程     跳砍610-620    上挑1230
+fvar(19) = 1
+IgnoreHitPause = 1
+
+[State -3, enemy is hurt]                                    ;带入状态的   挨打
+type = varset
+;triggerall = 0
+triggerall = fvar(19) != 2
+triggerall = EnemyNear(var(55)),Movetype = H
+trigger1 = EnemyNear(var(55)), stateno = [3261,3267]      ;弹地
+trigger2 = EnemyNear(var(55)), stateno = [3606,3608]       ;冲拳     [3606,3607]
+trigger3 = EnemyNear(var(55)), stateno = [2405,2409]        ;钉墙
+trigger4 = EnemyNear(var(55)), stateno = [2505,2509]        ;钉墙
+trigger5 = EnemyNear(var(55)), stateno = [3806,3807]         ;投技
+trigger6 = EnemyNear(var(55)), stateno = 12406
+;trigger77 = EnemyNear(var(55)), stateno = 3221                ;朴实浮空
+fvar(19) = 2
+IgnoreHitPause = 1
+;-------------------------------------------------------------
+
+[State -3, may opportunity]          ;  fvar(18) 是否 有机可乘
+type = varset
+triggerall = fvar(18) > 0
+
+Trigger1 = EnemyNear(var(55)),stateno >= 200
+trigger1 = EnemyNear(var(55)),ctrl = 0
+trigger1 = EnemyNear(var(55)),time = [0,1]
+
+Trigger2 = EnemyNear(var(55)),stateno < 200
+
+fvar(18) = 0
+IgnoreHitPause = 1
+
+
+[State -3, may opportunity]                ; 可用 极短时间
+type = varset
+Triggerall = var(49) !=[1,15]    ;攻击属性 且累加
+Triggerall = random < 1001 - 1001*(EnemyNear(var(55)),statetype != A   &&  EnemyNear(var(55)),time -EnemyNear(var(55)),animtime < 25 )
+Trigger1 = EnemyNear(var(55)),stateno >= 200
+Trigger1 = Enemy,numproj || var(49) > 0 ||  EnemyNear(var(55)),time > 30 + 15*(EnemyNear(var(55)),statetype = A)  + 60*(EnemyNear(var(55)),vel x > 5)
+Trigger1 = EnemyNear(var(55)),time -EnemyNear(var(55)),animtime > 45|| EnemyNear(var(55)),time -EnemyNear(var(55)),animtime > 35 && (EnemyNear(var(55)),animtime =[-10,-5])||(EnemyNear,vel Y > 0 && EnemyNear,pos Y +4*(EnemyNear,vel Y) = [-55,-30])
+Trigger1 = EnemyNear(var(55)),time > 20
+Trigger1 = EnemyNear(var(55)),statetype != A    ||   ( EnemyNear(var(55)),statetype = A  && EnemyNear(var(55)),time > 30 )
+Trigger1 = !Enemy,numproj   ||  (EnemyNear(var(55)),facing =facing && p2dist x > 0 )
+fvar(18) = 1
+IgnoreHitPause = 1
+
+
+[State -3, may opportunity]                 ; 可用 中等时间
+type = varset
+Triggerall = var(49) !=[1,15]    ;攻击属性 且累加
+Triggerall = random < 1001 - 1001*(EnemyNear(var(55)),statetype != A   &&  EnemyNear(var(55)),time -EnemyNear(var(55)),animtime < 25 )
+trigger1 = fvar(15) != 1
+Trigger1 = EnemyNear(var(55)),stateno >= 200
+Trigger1 = Enemy,numproj || var(49) > 0  ||  EnemyNear(var(55)),time > 30 + 15*(EnemyNear(var(55)),statetype = A)  + 60*(EnemyNear(var(55)),vel x > 5)                                                                  ;[-70-5*(var(49)>0),-50])
+Trigger1 = EnemyNear(var(55)),time -EnemyNear(var(55)),animtime > 45|| EnemyNear(var(55)),time -EnemyNear(var(55)),animtime > 45 && (EnemyNear(var(55)),animtime =[-16,-11])||(EnemyNear,vel Y > 0 && EnemyNear,pos Y +8*(EnemyNear,vel Y) = [-75,-50])
+Trigger1 = EnemyNear(var(55)),time > 30
+Trigger1 = EnemyNear(var(55)),statetype != A    ||   ( EnemyNear(var(55)),statetype = A  && EnemyNear(var(55)),time > 40 )
+Trigger1 = !Enemy,numproj   ||  (EnemyNear(var(55)),facing =facing && p2dist x > 0 )
+fvar(18) = 2
+IgnoreHitPause = 1
+
+
+;===============;===============;===============
+;--------【物理攻击机会  记下特例】--------------
+;===============;===============;===============
+
+;===========;===========;===========;
+[State -3, enemy is not hurt]          ;特例则大于0
+type = varset
+triggerall = fvar(16) < 3  ;!= 3
+trigger1 = EnemyNear(var(55)),Movetype = I   &&  EnemyNear(var(55)), vel x = 0
+trigger1 = EnemyNear(var(55)), stateno = 2401
+trigger2 = EnemyNear(var(55)),Movetype = I   &&  EnemyNear(var(55)), vel x = 0
+trigger2 = EnemyNear(var(55)), stateno = 3120
+trigger3 = EnemyNear(var(55)),Movetype = I   &&  EnemyNear(var(55)), vel x = 0
+trigger3 = EnemyNear(var(55)), stateno = 3220
+fvar(16) = 3
+IgnoreHitPause = 1
+
+
+[State -3, enemy is hurt]               ;平时归零
+type = varadd
+trigger1 = fvar(16) >0
+fvar(16) = -1
+IgnoreHitPause = 1
+
+;----------------------------------------------------------------------
+
+;-------------------【修正可能出现的卡住】--------------------     pofang
+;-------------------------------------------------------------
+
+[State -3, vsbug]
+type = ChangeState
+value = ifelse( Roundstate > 2,0,105+(23-105)*(random%2=0))
+triggerall = var(59) > 0
+triggerall = Roundstate >= 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+
+trigger1= Roundstate = 2
+trigger1 = stateno = 120  ;|| stateno = 140 ; || stateno = 130 || stateno = 131
+trigger1 = EnemyNear(var(55)),ctrl= 0 && EnemyNear(var(55)),stateno >= 200
+trigger1 = var(46) > 75 -10*(EnemyNear(var(55)),time > 25 && var(49)= 0)    -10*(Enemy,numproj && var(49)> 0 ) -10*(p2dist x >100 ) -10*(p2dist x >200 )+10*(backedgedist < 25)      ;35
+trigger1 = random < 111    -111*(EnemyNear(var(55)),time - var(19) > 20  )
+
+;trigger2 = ctrl     ;测试用
+
+;----------------------------------------------------------------
+;------------【特别追加表演】------------------------------------
+;---------------------------------------------------------------- 778899
+;扫地追加
+
+
+
+
+;---------------------------------------------------------------------------
+;【核心技能】优先级较高
+;---------------------------------------------------------------------------
+
+
+;----------------------- ----------------------------------------------------------------------------------------
+; 当身 [凹]  平时不推荐使用
+;----------------------- ----------------------------------------------------------------------------------------
+ ;
+ ;
+ 
+;----------------------- ----------------------------------------------------------------------------------------
+;----------------------- 【对挡身】-------------------------------------------------------------------------------
+;----------------------- ----------------------------------------------------------------------------------------
+   ;e = 2100   e = 105     e = 2300
+;-------------             ;VS弹刀
+[State -3, Stand Strong Punch-22]
+type = ChangeState
+value = ifelse(power >= 2000&&p2dist x < 100 && random %2=0 && EnemyNear(var(55)),facing != facing &&  numhelper(2350)= 0 && numhelper(2150)= 0,2100,105+(2300-105)*(power >= 1000  && random %3=0&&  numhelper(2350)= 0 && numhelper(2150)= 0))
+triggerall = 1
+triggerall = var(59) >= 1
+;triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+Triggerall = fvar(19)  = 0
+triggerall =  EnemyNear(var(55)),stateno != 5210
+Triggerall =  EnemyNear(var(55)),movetype = H
+Triggerall =  EnemyNear(var(55)),ctrl = 0
+Triggerall = EnemyNear(var(55)),stateno >= 200  ; !=[120,159]
+Triggerall = EnemyNear(var(55)),stateno !=[120,159]
+Triggerall = EnemyNear(var(55)),stateno !=[5000,5299]
+Triggerall =  (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) < 125
+triggerall = EnemyNear(var(55)),facing != facing
+
+Trigger1 = stateno = 200 || stateno = 210|| stateno = 220|| stateno = 400 || stateno = 410  || stateno = 420
+Trigger1 = time = [0,2]
+
+
+;e = 2000   e =711
+;-------------             ;VS弹刀
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = ifelse(power >= 2000 && random %2=0 && EnemyNear(var(55)),vel x >= 0,2000,711+(650-711)*(random %3=0))
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+Triggerall = fvar(19)  = 0      ;立回
+Triggerall =  EnemyNear(var(55)),movetype = H
+Triggerall =  EnemyNear(var(55)),ctrl = 0
+Triggerall = EnemyNear(var(55)),stateno >= 200  ; !=[120,159]
+Triggerall = EnemyNear(var(55)),stateno !=[120,159]
+Triggerall = EnemyNear(var(55)),stateno !=[5000,5299]
+Triggerall =  (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) < 125
+triggerall = EnemyNear(var(55)),facing != facing
+
+Trigger1 = stateno = 600 || stateno = 610 || stateno = 1610 || stateno = 620   &&    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+Trigger1 = time = [0,2]
+
+;------------------------------【对当身 几率变招】 --------------------------------------------------------------------------
+;e = 2100   e = 105       e = 2300
+;-------------             ;VS当身  的 变招                 ------------------------   jilu
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value=ifelse(power>=2000&&EnemyNear(var(55)),facing !=facing && numhelper(2350)=0&& numhelper(2150)=0,2300+(2100-2300)*(random%2=0&& p2dist x<99&&EnemyNear(var(55)),vel x>5),105+(2300-105)*(power>=1000&&random %3=0&&numhelper(2350)=0&&numhelper(2150)=0))
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )
+;triggerall = fvar(22)>=5 ||   (EnemyNear,stateno !=[150,159])
+triggerall = EnemyNear(var(55)),stateno !=[120,159]
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall =  EnemyNear(var(55)),stateno != 5210
+TriggerAll = StateType != A
+Triggerall = fvar(19)  = 0      ;立回
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(21)  &&  helper(33000),var(21) !=0  ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(22)  &&  helper(33000),var(22) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(23)  &&  helper(33000),var(23) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(24)  &&  helper(33000),var(24) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(25)  &&  helper(33000),var(25) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(26)  &&  helper(33000),var(26) !=0    ;非机会
+Triggerall = stateno = 200 || stateno = 210|| stateno = 220|| stateno = 400 || stateno = 410  || stateno = 420
+Triggerall = time = [0,2]
+triggerall = EnemyNear(var(55)),facing != facing
+;Triggerall = EnemyNear, StateType != A ;不考虑对方跳过来空中当身
+;TriggerAll = EnemyNear,StateType != L
+;Triggerall = P2BodyDist X = [-50,50]
+;Triggerall = P2Dist X > 0
+
+Trigger1 = var(20) = 1
+Trigger1 = random < (0.7+0.1*fvar(22))*(700- 650*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+Trigger2 = var(20) > 1
+Trigger2 = random < (0.7+0.1*fvar(22))*(1000- 950*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+;Trigger3 = var(20) = 0
+;Trigger3 = random < (0.7+0.1*fvar(22))*25
+
+;--------------------------------------- ------------------------
+;-------------             ;VS当身 的 变招
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2000
+triggerall = var(59) >= 1
+;triggerall =  fvar(22)>=3||   (EnemyNear,stateno !=[150,159])
+triggerall = EnemyNear(var(55)),stateno !=[120,159]
+triggerall = EnemyNear(var(55)),stateno >= 200   ||   (EnemyNear(var(55)),stateno =[150,159])
+triggerall = power >= 2000  + 1000
+triggerall = random < 155 + 155* (power >= 2000 ) + 155* (power >= 3000 )+ 155* (power >= 4000 )
+triggerall = EnemyNear(var(55)), time < 35     ||  (random % 2= 0 && EnemyNear(var(55)), time < 55 )   || random % 4 = 0
+triggerall = EnemyNear(var(55)),vel x = [-5.5,5.5]
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+Triggerall = fvar(19)  = 0      ;立回
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(21)  &&  helper(33000),var(21) !=0  ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(22)  &&  helper(33000),var(22) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(23)  &&  helper(33000),var(23) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(24)  &&  helper(33000),var(24) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(25)  &&  helper(33000),var(25) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(26)  &&  helper(33000),var(26) !=0    ;非机会
+Triggerall = stateno = 600  || stateno = 610     || stateno = 620     &&    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+Triggerall = time = [0,2]
+;Triggerall = EnemyNear, StateType != A ;不考虑对方跳过来空中当身
+;TriggerAll = EnemyNear,StateType != L
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  = [-95,120]
+triggerall = EnemyNear(var(55)),facing != facing
+;Triggerall = P2Dist X > 0
+
+Trigger1 = var(20) = 1
+Trigger1 = random < (0.7+0.1*fvar(22))*(700- 650*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+Trigger2 = var(20) > 1
+Trigger2 = random < (0.7+0.1*fvar(22))*(1000- 950*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+;Trigger3 = var(20) = 0
+;Trigger3 = random < (0.7+0.1*fvar(22))*25
+
+
+
+;-------------             ;VS当身 的 变招
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 711 + (650-711)*(frontedgedist > 25 && random % 2 = 0)          ;e = 711    ; e = 650
+triggerall = var(59) >= 1
+;triggerall =  fvar(22)>=3 ||   (EnemyNear,stateno !=[150,159])
+triggerall = EnemyNear(var(55)),stateno !=[120,159]
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = random < 888
+TriggerAll = StateType = A
+Triggerall = fvar(19)  = 0      ;立回
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(21)  &&  helper(33000),var(21) !=0  ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(22)  &&  helper(33000),var(22) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(23)  &&  helper(33000),var(23) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(24)  &&  helper(33000),var(24) !=0   ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(25)  &&  helper(33000),var(25) !=0    ;非机会
+Triggerall = fvar(18)  = 0  || fvar(18)  > 0  &&   EnemyNear(var(55)),stateno = helper(33000),var(26)  &&  helper(33000),var(26) !=0    ;非机会
+Triggerall = stateno = 600 || stateno = 610   || stateno = 1610|| stateno = 620     &&    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+Triggerall = time = [0,2]
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  = [-95,120]
+triggerall = EnemyNear(var(55)),facing != facing
+;Triggerall = P2Dist X > 0
+
+Trigger1 = var(20) = 1
+Trigger1 = random < (0.7+0.1*fvar(22))*(700- 650*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+Trigger2 = var(20) > 1
+Trigger2 = random < (0.7+0.1*fvar(22))*(1000- 950*(var(49)>0 && EnemyNear(var(55)), time >25)   )  + 25
+
+;Trigger3 = var(20) = 0
+;Trigger3 = random < (0.7+0.1*fvar(22))*25
+
+
+;---------------------------------------------------------------------------------------------------------------------------
+;---------------------------------------------------------------------------------------------------------------------------
+;e = 1220            --------for ai  ------【特例执行】
+[State 1200]
+type = ChangeState
+triggerall = var(59) > 0  && Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear,StateType != L
+triggerall = fvar(19)= 0
+Triggerall = time < 15 + 9
+Triggerall = stateno = 100  ;&&  time > 1
+Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 150
+;Triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  !=[90,125]
+Triggerall = power >= 1000
+
+Trigger1 = fvar(16) >0           ;   --------for ai  ------【特例执行】
+trigger1 = EnemyNear(var(55)),time > 2
+trigger1 = EnemyNear(var(55)),animtime < -15   ;快要结束时 不使用
+
+value = 220   +(1201-220)*(( ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) != [-60,60]) && power >= 1000  && random %2=0)
+;value = 100
+ignorehitpause = 1
+
+
+;-----------------------------------------------------------------
+;------------------------------【反凹】----------------------------------         jilu
+;-----------------------------------------------------------------
+;          triggerall = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+[State -3, 1000]          ;【反凹】前闪 或 凹          ;e = 700    e = 2100   e = 2300
+type = ChangeState
+value = 1230    + (2100-1230)*(power > 2000 && p2dist x < 100 &&(numhelper(2350)= 0 && numhelper(2150)= 0)&& life<0.85*lifemax && (random%2=0||life<0.5*lifemax))
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(18)=0;   没机会
+triggerall = life < lifemax*(  0.45 +  0.07*fvar(22)     )
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(9)=0   ;刚刚600落地后  不使用
+triggerall = helper(32000),var(37)=0
+triggerall = random % 2 = 0    ||   life < 0.35*lifemax  ||  fvar(22) >= 3
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = power >= 1000
+triggerall =  EnemyNear,stateno != 5210
+triggerall =  EnemyNear(var(55)),stateno >=200
+triggerall =  EnemyNear(var(55)),stateno != 0  ;与变量有关  还是写上
+triggerall =    (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) < 45
+triggerall =     (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+TriggerAll = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [-45,45]
+triggerall = fvar(19)=0;                          ;对方不受击
+triggerall = random < 55 + 111*fvar(22)+111*(life<0.35*lifemax)
+triggerall  = stateno = 200    || stateno = 210    ||stateno = 220    || stateno = 400  || stateno = 410|| stateno = 420 ||Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+triggerall  = time < 2
+triggerall = EnemyNear(var(55)),facing != facing
+triggerall = EnemyNear(var(55)),time > 2
+
+trigger1 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+trigger1 = EnemyNear(var(55)),time - var(19) > 20              ;相对时间差额20
+
+trigger2 = EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13)
+trigger2 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger3 = EnemyNear(var(55)),stateno = helper(33000),var(21)  ||   EnemyNear(var(55)),stateno = helper(33000),var(22) ||  EnemyNear(var(55)),stateno = helper(33000),var(23)
+trigger3 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger4 = EnemyNear(var(55)),stateno = helper(33000),var(24)  ||   EnemyNear(var(55)),stateno = helper(33000),var(25) ||  EnemyNear(var(55)),stateno = helper(33000),var(26)
+trigger4 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+  ;e = 700                  ;【反凹】后跳 或 前闪
+[State -3, 1000]
+type = ChangeState
+value = 105    + (700-105)*(backedgedist < 25 && helper(32000),var(37)=0  && random % 3 !=0 )
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(18)=0;   没机会
+triggerall = life < lifemax*(  0.45 +  0.07*fvar(22)     )
+triggerall = var(59) >= 1
+triggerall = random % 2 = 0    ||   life < 0.35*lifemax  ||  fvar(22) >= 3
+triggerall = helper(32000),var(9)=0   ;刚刚600落地后  不使用
+triggerall = helper(32000),var(16)=0    ||  helper(32000),var(37)=0              ; cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall =  EnemyNear(var(55)),stateno >=200
+triggerall =  EnemyNear(var(55)),stateno != 0  ;与变量有关  还是写上
+triggerall =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [45,95]
+triggerall =     (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = P2BodyDist X - 5*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [45,95]
+triggerall = fvar(19)=0;                          ;对方不受击
+triggerall = random < 55 + 111*fvar(22)+111*(life<0.35*lifemax)
+triggerall  = stateno = 200    || stateno = 210    ||stateno = 220    || stateno = 400  || stateno = 410|| stateno = 420 ||Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+triggerall  = time < 2
+triggerall = EnemyNear(var(55)),time > 2
+
+trigger1 = EnemyNear(var(55)),facing != facing
+trigger1 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+trigger1 = EnemyNear(var(55)),time - var(19) > 20              ;相对时间差额20
+
+trigger2 = EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13)
+trigger2 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger3 = EnemyNear(var(55)),stateno = helper(33000),var(21)  ||   EnemyNear(var(55)),stateno = helper(33000),var(22) ||  EnemyNear(var(55)),stateno = helper(33000),var(23)
+trigger3 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger4 = EnemyNear(var(55)),stateno = helper(33000),var(24)  ||   EnemyNear(var(55)),stateno = helper(33000),var(25) ||  EnemyNear(var(55)),stateno = helper(33000),var(26)
+trigger4 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+
+[State -3, 1000]                        ;【反凹】空中的            ;e = 711       e = 2000
+type = ChangeState
+value = 711    + (2000-711)*(power >= 2000  && random%3 !=0   )                       ;backedgedist < 25
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(18)=0;   没机会
+triggerall = life < lifemax*(  0.45 +  0.07*fvar(22)     )
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(9)=0   ;刚刚600落地后  不使用
+triggerall = helper(32000),var(38)=0  ;cooldown
+triggerall = random % 2 = 0    ||   life < 0.35*lifemax  ||  fvar(22) >= 3
+triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )  ||  power >= 2000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype = A
+triggerall =  EnemyNear(var(55)),stateno >=200
+triggerall =  EnemyNear(var(55)),stateno != 0  ;与变量有关  还是写上
+triggerall =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [-99,333]
+;triggerall =     (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = P2BodyDist X - 5*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [-99,333]
+triggerall = fvar(19)=0;                          ;对方不受击
+triggerall = random < 55 + 111*fvar(22)+111*(life<0.35*lifemax)
+triggerall  = stateno = 600    || stateno = 610    ||stateno = 620   || stateno = 650  || stateno = 50   ||  stateno = 110   ||  stateno = 115
+triggerall  = stateno > 600  &&  time < 2   ||    stateno < 200   && time > 6
+triggerall = EnemyNear(var(55)),time > 2
+
+trigger1 = EnemyNear(var(55)),facing != facing
+trigger1 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+trigger1 = EnemyNear(var(55)),time - var(19) > 20              ;相对时间差额20
+
+trigger2 = EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13)
+trigger2 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger3 = EnemyNear(var(55)),stateno = helper(33000),var(21)  ||   EnemyNear(var(55)),stateno = helper(33000),var(22) ||  EnemyNear(var(55)),stateno = helper(33000),var(23)
+trigger3 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+trigger4 = EnemyNear(var(55)),stateno = helper(33000),var(24)  ||   EnemyNear(var(55)),stateno = helper(33000),var(25) ||  EnemyNear(var(55)),stateno = helper(33000),var(26)
+trigger4 = EnemyNear(var(55)),time < 55   ||   EnemyNear(var(55)),animtime < -55
+
+;trigger5 = stateno = 650   &&  time <= 2
+
+;-----------------------------------------------------------------
+;------------------------------【必杀技】-------------------------
+;-----------------------------------------------------------------
+ ;投技   漂浮术       ；立回
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 800
+triggerall = 1
+triggerall = var(59) >= 1
+;triggerall = var(20) != 3          ;投技 未被反制过 ,后来被其他技能替换
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall =  ( !inguarddist   && (helper(32000), inguarddist = 0)  && (helper(33000), inguarddist = 0) && (helper(34000), inguarddist = 0))  ||  fvar(22) >=3
+triggerall = life < 0.85*lifemax   &&  random < 888 || life < 0.95*lifemax   &&  random < 333  || random < 111
+triggerall = helper(32000),var(7)=0   ;not throw 5120
+triggerall = helper(32000),var(8)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),MoveType != H
+TriggerAll = EnemyNear(var(55)),vel x = [-5,5]
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] ) ;排除挡身
+TriggerAll = MoveType != H  ||  ( fvar(22) >= 5  && (stateno = [150,159]) && (time > 30-5*(fvar(22)>=6)  )  )
+;TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = I && EnemyNear(var(55)),stateno >=200 && (EnemyNear(var(55)),vel x !=[-4,4]) && EnemyNear(var(55)),animtime  < -3 )
+TriggerAll = EnemyNear(var(55)),StateType != A
+;TriggerAll = EnemyNear(var(55)),pos Y > -15
+TriggerAll = EnemyNear(var(55)),StateType != L
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll = EnemyNear(var(55)),stateno !=[5000,5299]
+TriggerAll = fvar(19) = 0
+;TriggerAll = fvar(18) = 0   &&    EnemyNear(var(55)),facing != facing     ;非机会 ;非饶后
+TriggerAll =( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front))=[-3-30*(fvar(22)>=5),22+2*fvar(22)-4*(life>0.85*lifemax && (stateno != [150,159]))]
+TriggerAll =( (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0         || fvar(22)>=5         ;手搓最大距离32左右
+
+Trigger1 =  1                ;通常投   开启
+Trigger1 = ( EnemyNear(var(55)),vel x =[-5,5])
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+
+Trigger2 =  1                                              ;饶后
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)  ||(stateno = [120,149]) ||(stateno = 52 && time > 1 && fvar(22)>=5)
+Trigger2 =  (EnemyNear(var(55)),facing = facing  )   ||   (fvar(22)>=5 &&((  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) =[-25,25]) )
+Trigger2 =  EnemyNear(var(55)),StateType != A
+
+
+Trigger3 = EnemyNear(var(55)),MoveType != H
+Trigger3 = stateno = [120,149]
+Trigger3 =  EnemyNear(var(55)), ctrl = 0
+Trigger3 =  EnemyNear(var(55)), animtime < -2
+
+
+Trigger4 =  fvar(22) >= 5                        ;狂中
+Trigger4 =  random < 333+222*(fvar(22) = 6 )
+Trigger4 = stateno = 700  && animtime = -1
+Trigger4 = (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)  ) = [-30,30]
+Trigger4 = EnemyNear(var(55)),StateType != A
+Trigger4 = EnemyNear(var(55)),time - EnemyNear(var(55)),animtime < 45
+
+
+;反制
+;投技   漂浮术
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 800
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall =  ( !inguarddist   && (helper(32000), inguarddist = 0)  && (helper(33000), inguarddist = 0) && (helper(34000), inguarddist = 0))  ||  fvar(22) >=3
+triggerall = helper(32000),var(7)=0   ;not throw 5120
+triggerall = helper(32000),var(8)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] ) ;排除挡身
+TriggerAll = MoveType != H      ||  ( fvar(22) >= 5  && (stateno = [150,159]) && (time > 29-5*(fvar(22)>=6)  )  )
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll =     (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) =[-31,31]    ;手搓最大距离32左右
+TriggerAll =     (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0         || fvar(22)>=5
+
+Trigger1 =  1                       ;   开启
+;trigger1 = var(20) != 3           ;投技 未被反制过 ,后来被其他技能替换
+Trigger1 = var(48)>0
+Trigger1 = fvar(22)>=5
+Trigger1 = (stateno = 1205 && animtime = -1 )   ||  (stateno = 52 && time = 2 )   || (stateno = 1200 && time > 2)  || Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+
+Trigger2 = stateno = [150,159]
+Trigger2 =  time > (29-5*(fvar(22)>=6)  )       ;可接受 最长的防御硬直时间为30F  fv6时再减 5F
+Trigger2 =  fvar(22) >= 5                        ;狂中
+
+
+;201后
+;投技   漂浮术       ；
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 800
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = var(20) != 3          ;投技 未被反制过 ,后来被其他技能替换
+;triggerall = helper(32000),var(7)=0   ;not throw 5120
+;triggerall = helper(32000),var(8)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] ) ;排除挡身
+TriggerAll = MoveType != H     ||  ( fvar(22) >= 5  && (stateno = [150,159]) && (time > 30-5*(fvar(22)>=6)  )  )
+TriggerAll = EnemyNear(var(55)),StateType != A
+TriggerAll = EnemyNear(var(55)),pos Y > -15
+TriggerAll = EnemyNear(var(55)),StateType != L
+;triggerall = var(17)=0   ;非特殊时长
+TriggerAll = EnemyNear(var(55)),stateno !=[5000,5299]
+TriggerAll = fvar(19) = 0
+TriggerAll =     (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+;TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[-3-26*(fvar(22)>=5),29]    ;最大距离33左右
+Trigger1 = stateno = 201
+Trigger1 = animtime >= -1
+
+;立回  联合    黑暗球压制
+[State -3, 220]
+type = ChangeState
+value = 1800
+triggerall = var(59) >0
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(19) = 0
+;triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),StateType != L
+TriggerAll = EnemyNear(var(55)),StateType != A
+TriggerAll = !inguarddist  || !enemy,numproj
+
+trigger1 = numhelper(8102)>0
+Trigger1 = random < 55+ 55*(EnemyNear(var(55)),statetype != C) +(numhelper(8102)>0)*(helper(8102),p2dist x)*0.01*( 55+55*fvar(22) + 111*(EnemyNear(var(55)),statetype != C)   )   ; 有黑暗球 则提高
+;Trigger1 = EnemyNear(var(55)),movetype = H
+Trigger1 = EnemyNear(var(55)),stateno=[120,149]     ;[120,159]
+Trigger1 = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [50-25*(numhelper(8102)>0),95]
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+
+
+
+
+; e = 220      e = 1230
+;立回  联合    黑暗球压制
+[State -3, 220]
+type = ChangeState
+value = 220     +(1230-220)*(random % (3+1*(life<0.85*lifemax)+1*(life<0.5*lifemax)) = 0  ||  0   )
+triggerall = var(59) >0
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(19) = 0
+;triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),StateType != L
+TriggerAll = EnemyNear(var(55)),StateType != A
+TriggerAll = !inguarddist  || !enemy,numproj
+
+Trigger1 = random < 55+ 55*(EnemyNear(var(55)),statetype = C) +(numhelper(8102)>0)*(100-helper(8102),p2dist x)*0.01*( 55+111*fvar(22) + 111*(EnemyNear(var(55)),statetype = C)   )   ; 有黑暗球 则提高
+;Trigger1 = EnemyNear(var(55)),movetype = H
+Trigger1 = EnemyNear(var(55)),stateno=[120,159]
+Trigger1 = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [50-25*(numhelper(8102)>0),95]
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+
+
+
+;蹲 B               立回
+[State -3, 220]
+type = ChangeState
+value = 410
+triggerall = var(59) >0
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = fvar(19) = 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),StateType != L
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] ) ;排除挡身
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = I && EnemyNear(var(55)),stateno >=200 && (EnemyNear(var(55)),vel x !=[-4,4]) && EnemyNear(var(55)),animtime  < -18 )
+TriggerAll = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [30-30*(EnemyNear(var(55)), facing = facing),55]
+;TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[65, 105]
+TriggerAll =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+TriggerAll = P2bodyDist Y  + 5*( EnemyNear(var(55)),vel y) *(EnemyNear(var(55)),vel y > 0) > -55  ;20
+;TriggerAll = var(20)=0   ||  fvar(18) > 0
+Triggerall = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)||(stateno = [120,149])
+
+trigger1 = 1
+Trigger1 = !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+Trigger1 = random % ( 2 + 1*(life < 0.85*lifemax)  + 1*(life < 0.55*lifemax) + 1*(life < 0.35*lifemax)     )   =0
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = random <   0.1*(7-fvar(22))*(25+ 55*(EnemyNear(var(55)),statetype = S)   +  55*(EnemyNear(var(55)),Stateno = [120,159])   +  55*(p2bodydist x > 40))
+
+trigger2 = 1
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger2 = EnemyNear(var(55)), facing = facing
+trigger2 = EnemyNear(var(55)),animtime  < -11   || fvar(22) = 1 ; ||( EnemyNear,statetype = A &&  EnemyNear,pos y +8*(EnemyNear,vel y) <-35 )
+trigger2 = fvar(18)= 2    ||   !enemy,numproj
+
+Trigger3 = 1
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+Trigger3 = EnemyNear(var(55)),time - EnemyNear(var(55)),animtime > 55
+Trigger3 = EnemyNear(var(55)),vel x = [-0.5,0.5]
+trigger3 = fvar(18)= 2     ||  ( fvar(18)= 1  && fvar(22)>=5 )    ;中等机会
+trigger3 = EnemyNear(var(55)),facing = facing   ;||  life >lifemax*0.85
+trigger3 = random < 33*(7-1*fvar(22)) +222*(EnemyNear(var(55)),facing = facing) +111*(helper(34000),var(56)>1200) +111*(helper(34000),var(56)>2400)
+
+
+
+
+;蹲 A               立回
+[State -3, 220]
+type = ChangeState
+value = 400
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >0
+triggerall = fvar(19) = 0
+triggerall = ( !inguarddist   && (helper(32000), inguarddist = 0)   && (helper(33000), inguarddist = 0))
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),StateType != L
+triggerall = EnemyNear(var(55)),vel y >=0
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] )
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = I && EnemyNear(var(55)),stateno >=200 && (EnemyNear(var(55)),vel x !=[-4,4]) && EnemyNear(var(55)),animtime  < -9 )
+TriggerAll = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [-35,35]
+TriggerAll =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0    ||   fvar(22)>= 3
+TriggerAll = P2bodyDist Y  + 5*( EnemyNear(var(55)),vel y) *( EnemyNear(var(55)),vel y > 0) > -25  ;20
+;TriggerAll = var(20)=0   ||  fvar(18) > 0
+
+Trigger1 = random % ( 2 + 1*(life < 0.85*lifemax)  + 1*(life < 0.55*lifemax) + 1*(life < 0.35*lifemax)     )   =0
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = random <   0.1*(7-fvar(22))*(25+ 55*(EnemyNear(var(55)),statetype = S)   +  55*(EnemyNear(var(55)),Stateno = [120,159])   +  55*(p2bodydist x < 30)) +55*(fvar(22)=1)
+
+
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger2 = EnemyNear(var(55)), facing = facing                 || life > (0.85+0.01*fvar(22))*lifemax
+trigger2 = EnemyNear(var(55)),animtime  < -5  || fvar(22) = 1  || life > (0.85+0.01*fvar(22))*lifemax
+trigger2 = fvar(18)= 1                                         || life > (0.85+0.01*fvar(22))*lifemax     ; 小机会
+
+
+
+
+
+;站立 后B        立回
+[State -3, 220]
+type = ChangeState
+value = 220
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >0
+triggerall = fvar(19) = 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll = StateType != A
+TriggerAll = EnemyNear(var(55)),StateType != L
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] )
+TriggerAll = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [60-30*(EnemyNear(var(55)), facing = facing),95]
+;TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[65, 105]
+TriggerAll =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+TriggerAll = P2bodyDist Y  + 5*( EnemyNear(var(55)),vel y) *( EnemyNear(var(55)),vel y > 0) > -70  ;20
+Triggerall = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)||(stateno = [120,149])
+;TriggerAll = var(20)=0   ||  fvar(18) > 0
+
+Trigger1 = 0
+Trigger1 = !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+Trigger1 = random % ( 2 + 1*(life < 0.85*lifemax)  + 1*(life < 0.55*lifemax) + 1*(life < 0.35*lifemax)     )   =0
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = random < 0.1*(7-fvar(22))*(25+ 55*(EnemyNear(var(55)),statetype = C)   +  55*(EnemyNear(var(55)),Stateno = [120,159])   +  55*(p2bodydist x > 75) )
+
+Trigger2 = 1
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger2 = EnemyNear(var(55)), facing = facing
+trigger2 = EnemyNear(var(55)),animtime  < -17   || fvar(22) = 1  ||( EnemyNear(var(55)),statetype = A &&  EnemyNear(var(55)),pos y +8*(EnemyNear(var(55)),vel y) <-35 )
+trigger2 = fvar(18)= 2    ;中等机会
+
+Trigger3 = 0
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger3 = fvar(18)= 2    ;中等机会
+trigger3 = random < 55*(7-1*fvar(22))-50
+
+
+; 连段  ----------------------------------------------
+;2600
+[State -3, 220]
+type = ChangeState
+value = 2600
+triggerall = var(59) >0
+;triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerall = numhelper(2650)= 0
+TriggerAll = power >= 2000   ;1000 + 1000 为了后续
+
+;trigger1 = helper(32000),var(6)=[1,2300]   ;  当判断为 对方脱离时       ; enemynear,life>0.5*enemynear,lifemax||
+trigger1 = random % (5-1*(life>lifemax * 0.95)-1*(life>lifemax * 0.90)-1*(life>lifemax * 0.85)) != 0       ;给予变化                                                                                                                      ; helper(32000),var(6)=[1,2200] 和投技有关
+trigger1=random<(333+333*(enemynear,life<enemynear,lifemax*0.35)+222*(life<0.5*lifemax)+222*(EnemyNear,GetHitVar(hitcount)<9)+444*(helper(32000),var(6)=[1,2200]))*(0.4+0.1*fvar(22))*(0.1+0.5*(life<lifemax*0.9)+0.4*(helper(32000),var(26)=0))
+trigger1 = fvar(19) = 2
+Trigger1 = stateno = 1011 && movecontact   && animelemtime(5) =1 ;>0 因为只在这帧 执行
+
+Trigger2 = enemynear,stateno != [120,159]
+Trigger2 = fvar(19)= 1                   ; 连段     (圆月后)
+Trigger2 = stateno = 1210 && (enemynear,movetype = H && p2dist x<150) && animelemtime(8) >0         ;圆月之后
+Trigger2 = random < 155 + 111*(enemynear,life >enemynear,lifemax*0.85  )  + 111*( life > 0.85*lifemax ) + 111*(enemynear,life > 0.65*enemynear,lifemax  || life > 0.65*lifemax )
+;Trigger2 = random < 400  + 50*fvar(22)   + 600*( (  (enemynear,pos x - pos x)*facing  )     < 0)  + 150*(var(47) > -300) + 150*(var(47) > -150)  ;距离保护很远
+
+Trigger3 =  fvar(19) = 1    ;连段              (突进后)
+Trigger3 = EnemyNear(var(55)),StateType != A
+Trigger3 = stateno = 1220  && movehit
+Trigger3 =  random > 999- (555 +155*(power>3000)  +255*(power>4000) -999*(enemynear,life < enemynear,lifemax * 0.15)   )
+
+
+
+
+
+;-----------------------------------------------------------------
+ ;站立 2300 超杀                远距离追击   连段
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2300
+triggerall = var(59) >= 1
+triggerall =  numhelper(2350)= 0 && numhelper(2150)= 0 ; -----------cooldown
+triggerall = Power >= 1000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )   ||  stateno = 1230 ;立回时 回身
+;TriggerAll = (P2BodyDist Y + 5*(EnemyNear,Vel y) = [-55,-35])  ||  EnemyNear,StateType != A
+TriggerAll = EnemyNear(var(55)),vel Y >= 0
+Triggerall = P2BodyDist X - 5*(EnemyNear,Vel x) = [-999,999]
+
+
+;Trigger1 = helper(32000),var(19) < (900  -    60*ceil(root,fvar(22)))    -120    ;刚刚790之后 不要用
+Trigger1 = EnemyNear,StateType != A
+Trigger1 = P2Dist X >0                                ;追击远方
+Trigger1 = P2BodyDist X - 5*(EnemyNear,Vel x) = [100-5*fvar(22),999]
+Trigger1 = helper(32000),var(45)> 0   ;存在   ;numhelper(8650) >0
+Trigger1 = power > 1600   - 100*fvar(22)
+Trigger1 = fvar(19) = 1           ;连段
+;Trigger1 = ProjHit627 = 1    ||    ProjHit1627 = 1     ||   EnemyNear,stateno = [5000,5011]
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+Trigger1 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 150 - 50*(InGuardDist  || enemy,numproj)
+
+
+
+Trigger2 = enemynear,stateno != [120,159]
+Trigger2 = fvar(19)= 1                   ;输出  连段 用
+Trigger2 = stateno = 1210 && (enemynear,movetype = H && p2dist x<150) && animelemtime(8) >0         ;圆月之后
+Trigger2 = random < 400  + 50*fvar(22)   + 600*( (  (enemynear,pos x - pos x)*facing  )     < 0)  + 150*(var(47) > -300) + 150*(var(47) > -150)  ;距离保护很远
+
+
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger3 = !inguarddist   && (helper(32000), inguarddist = 0)   && (helper(33000), inguarddist = 0)
+Trigger3 = ProjGuarded8659 = 1 ||  ProjGuarded8669 = 1
+Trigger3 = random < 0.1*(7-fvar(22))*(222+222*(power > 2000)  +222*(power > 3000) )       ;发波 被防住后
+
+Trigger4 =  fvar(19) = 0    ;立回
+;Trigger4 = EnemyNear,StateType != A
+Trigger4 = stateno = 1230
+Trigger4 = animelemtime(10)>0 && animelemtime(11)< 1
+Trigger4 =  (  (enemynear,pos x - pos x)*facing  ) - 7*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) !=[-75,75]   ;远离敌人
+Trigger4 = fvar(22) >=5
+Trigger4 =  random < 222+111*(power>2000)  +222*(power>3500)  +111*(var(20))  +222*(enemynear,vel x !=[-5,5])
+
+Trigger5 = enemynear,stateno != [120,159]
+Trigger5 = fvar(19)=2            ;连段 用
+Trigger5 = stateno = 1011 && movecontact   && animelemtime(5) >0  +1     ;山崩命中之后   0是接2200  不接2200则+1
+;Trigger5 = random < 400  + 50*fvar(22)   + 600*( (  (enemynear,pos x - pos x)*facing  )     < 0)  + 150*(var(47) > -300) + 150*(var(47) > -150)  ;距离保护很远
+
+Trigger6 = power > 2200  - 200* fvar(22)
+Trigger6 =  fvar(19) = 0    ;立回
+;Trigger4 = EnemyNear,StateType != A
+Trigger6 = var(17)= 0    ;非长时
+Trigger6 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger6 =  (  (enemynear,pos x - pos x)*facing  ) - 7*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) > 125   ;远离敌人
+Trigger6 = fvar(22) >= 4    || life < 0.35*lifemax
+Trigger6 = fvar(18) > 0  ;有机会
+
+Trigger7 = stateno = 220    && animelemtime(11)> 2      ;   animelemtime(12)> 0
+Trigger7 = (EnemyNear(var(55)),pos x - pos x)*facing > 0
+Trigger7 = movecontact
+
+Trigger8 =  fvar(19) = 1    ;连段
+Trigger8 = EnemyNear(var(55)),StateType != A
+Trigger8 = stateno = 1220  && movehit
+Trigger8 =  random < (555 +155*(power>3000)  +255*(power>4000) -999*(enemynear,life < enemynear,lifemax * 0.15)   )
+
+
+
+
+
+  ;e = 2100
+[State -3, 105]                           ;
+type = ChangeState
+value = 2300 -200*( (  (EnemyNear(var(55)),pos x - pos x)*facing  )  < 85  &&  ( EnemyNear(var(55)),vel x >=0 )    )
+triggerall = var(59) >= 1
+triggerall = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+triggerall = power >= 2000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (EnemyNear(var(55)),statetype != L)
+triggerall =  EnemyNear(var(55)),stateno != 5210
+;triggerall = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 80
+triggerall =  P2BodyDist Y + 5*(EnemyNear(var(55)),Vel y) = [-75,75]
+triggerall = fvar(19)=0;(EnemyNear,Movetype != H)       ;对方不受击
+triggerall = EnemyNear(var(55)),facing != facing
+
+trigger1 =  1
+trigger1 =  random < 33*fvar(22) + 55*(EnemyNear(var(55)),statetype = A) + 55*(p2dist x > 200)
+trigger1 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)|| (stateno = [120,149])
+trigger1 =  EnemyNear(var(55)),stateno < 200                                                          ;对方在 走跑跳时 还需防御
+trigger1 = inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+
+
+
+ ;小跳 后跳   取消重复释放的技能      +投系判断       +防止重复     【核心立回】
+[State -3, 105]
+type = ChangeState
+value = 105
+triggerall = var(59) >0
+;triggerall = helper(32000),var(16) <= 60   ;cooldown      ----- 关键时刻  CD减半   120/2
+triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )
+triggerall = var(17)=0   ;非特殊时长
+triggerall = fvar(16) =0    ;非特例
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+;triggerall = (EnemyNear,statetype != L)
+;triggerall =  EnemyNear,stateno != 5210
+triggerall = fvar(19)=0;(EnemyNear,Movetype != H)       ;对方不受击
+
+;trigger1 = fvar(18)=0                                ;非 机会
+trigger1  = stateno = 200    ||  stateno = 400
+trigger1  = animtime >= -1                                ;防止重复动作
+trigger1  = random < 444
+
+trigger2 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)|| (stateno = [120,149]) ; || stateno = 400 ||stateno = 200
+trigger2 = var(48) > 0 ; 判断为敌人投系
+
+trigger3 = 0                          ;敌人在 走跑跳时 也制造攻击物品
+trigger3 = helper(32000),var(16)=0       ;cooldown
+trigger3 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)|| (stateno = [120,149])
+trigger3 =  EnemyNear,stateno < 200
+trigger3 = helper(34000), inguarddist = 0
+trigger3 = inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+
+trigger4 = 1
+trigger4 = helper(32000),var(16)=0       ;cooldown
+trigger4 =  Ctrl ||(stateno = [10,12])||(stateno = 21);||(stateno = 100)
+trigger4 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 25
+trigger4 = (  (enemynear,pos x - pos x)*facing  )     > 0
+trigger4 =  EnemyNear,vel x = [-5,5]
+trigger4 =  EnemyNear,statetype = L  ;EnemyNear,stateno = [5100,5299]   ;防止对手 突然起身 +投
+
+trigger5 =  stateno = 1020            ;黑暗球    结束时的变化
+trigger5 =  animtime >= -1 -ceil(fvar(22))
+trigger5 =  inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist) ||  enemynear,movetype = A
+
+trigger6 =  stateno = 2200           ;冲拳 但对方脱离
+trigger6 =  animtime >= -1 -ceil(fvar(22))
+trigger6 =  inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist) ||  enemynear,movetype = A
+
+trigger7 =   Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])||stateno = 1200 && time >6
+trigger7 = EnemyNear(var(55)),stateno = helper(33000),var(7)  &&  helper(33000),var(7) !=0      ;记录过的对方投技账号
+trigger8 =   Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])||stateno = 1200 && time >6
+trigger8 = EnemyNear(var(55)),stateno = helper(33000),var(8)  &&  helper(33000),var(8) !=0      ;记录过的对方投技账号
+trigger9 =   Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])||stateno = 1200 && time >6
+trigger9 = EnemyNear(var(55)),stateno = helper(33000),var(9)  &&  helper(33000),var(9) !=0      ;记录过的对方投技账号
+
+
+;空中 2000   最后之剑
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2000
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = Power >= 2000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+TriggerAll = EnemyNear,StateType != L
+
+Trigger1 = fvar(19)=0             ;立回用       ;直接凹
+trigger1 = Power >= 3000
+;trigger1 = (helper(32000),var(21)= 0)            ; cooldown    立回用 三代IPONE
+Trigger1 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   )  = [-3,300]
+Trigger1 = (  (enemynear,pos x - pos x)*facing  )     > 0
+Trigger1 = EnemyNear, vel Y > -1
+trigger1 = var(17)=0   ;非特殊时长
+Trigger1 = life < 0.85*lifemax  ; &&  life > 0.35*lifemax
+Trigger1 = EnemyNear,stateno >= 200    && EnemyNear,time > 2
+Trigger1 = (EnemyNear,Vel x =[-0.5,0.5] )  || EnemyNear,movetype = A
+Trigger1 = EnemyNear,ctrl = 0
+Trigger1 = P2BodyDist Y > -65
+Trigger1 = Ctrl
+Trigger1 = stateno = 50 ||   stateno = [110,116]
+Trigger1 = time > 6
+Trigger1 = random < 55 + 111*(InGuardDist) + 111*(enemy,numproj) + 10*fvar(22) + 111*(power > 3000)
+
+Trigger2 =  fvar(19)=1                               ;连段
+Trigger2 =  stateno = 610 || stateno = 620
+Trigger2 =   movehit
+Trigger2 = var(47)<-400+350*(fvar(22)>=5 && power>=3000 && (EnemyNear,GetHitVar(hitcount) < 9)) + 100*(helper(32000),var(22)>0)-30*(fvar(22))-900*  (helper(32000),var(20)>0)  ;连段时长              ;连段  按照时间
+Trigger2 = var(36)>0 || EnemyNear,statetype !=A
+Trigger2 =  random < 111 + 444*  (helper(32000),var(20)= 0)     ; cooldown   连段用  三代IPONE
+
+trigger3= stateno = 790
+trigger3= AnimElemtime(6) = 1                        ;立回    脱离后
+trigger3= fvar(19)=0
+;trigger3 = (helper(32000),var(21)= 0)            ; cooldown    立回用 三代IPONE
+trigger3= random < 80*fvar(22)  + 150   +  150*(helper(32000),var(56)>900)  +  150*(helper(32000),var(56)>1500)
+trigger3= (enemynear,pos x - pos x)*facing    = [-310,310]
+
+Trigger4 = P2BodyDist Y > -125
+trigger4 =var(17)=0   ;非特殊时长
+trigger4= stateno = 106 && time = 5 ;>4               ；板边  后跳无退路
+trigger4= backedgedist < 25
+trigger4= fvar(19)=0                                 ;立回
+;trigger4 = (helper(32000),var(21)= 0)            ; cooldown    立回用 三代IPONE
+trigger4= inguarddist || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+trigger4= random < 200 + 100*(power > 2000) + 100*(power > 3000)  +100*fvar(22)
+
+trigger5= Power >= 4000  || random % (1+1*(fvar(22)<=3)+1*(fvar(22)<=1)) = 0      ;防止被 5210抓受身
+trigger5= stateno = 5210 && ctrl
+trigger5= inguarddist || (helper(32000), inguarddist)    || (helper(33000), inguarddist)  ||enemy,numproj|| p2movetype = A
+
+
+
+
+; 空中转移   e = 711
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 710    + 1*(  random % 2= 0   &&   (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) >25  )
+triggerall = var(59) >= 1
+;triggerall = Power >= 2000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+TriggerAll = EnemyNear,StateType != L
+triggerall = helper(32000),var(39)=0  ||  helper(32000),var(38)=0  ;cooldown
+
+trigger1= stateno = 790
+trigger1= AnimElemtime(6) = 1                        ;立回    脱离后
+trigger1= fvar(19)=0
+trigger1= (   random > 999 - ( 100*fvar(22)  + 100 )     )     ||  (   fvar(22)>=5   )     ;防止狂中时什么都不做
+
+
+;站立 2500  空间震 终结技
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2500
+triggerall = var(59) >= 1
+triggerall = Power >= 3000
+triggerall = numhelper(2350)= 0 && numhelper(2150)= 0    &&   numhelper(2650)= 0 ; -----不要出现2个折纸 或 琴里
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = numhelper(8102)=0      ;不存在 黑暗球
+TriggerAll = EnemyNear(var(55)),StateType = A
+TriggerAll =    (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) = [-3,111]
+TriggerAll =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+Triggerall =  P2BodyDist Y > -65  -15*(EnemyNear(var(55)),backedgedist < 25)
+Triggerall = random  < 55 + 111*fvar(22)  + 111*(life < 0.85*lifemax)  + 111*(life < 0.55*lifemax) + 111*(life < 0.35*lifemax)
+Triggerall = EnemyNear(var(55)),movetype = H  &&  ( EnemyNear(var(55)),stateno != [120,159])
+Triggerall = fvar(19)=1
+Triggerall = stateno = 200 || stateno = 210  || stateno = 220 || stateno = 410
+Triggerall = movehit
+
+Trigger1 = life >= 0.85*lifemax
+Trigger1 = EnemyNear(var(55)),life < 0.21*EnemyNear(var(55)),lifemax
+
+Trigger2 = life < 0.85*lifemax  &&   life > 0.45*lifemax
+Trigger2 = EnemyNear(var(55)),life < 0.28*EnemyNear(var(55)),lifemax
+
+Trigger3 = life <= 0.45*lifemax
+Trigger3 = EnemyNear(var(55)),life < 0.35*EnemyNear(var(55)),lifemax
+
+Trigger4 =  stateno = 210    || stateno = 220
+Trigger4 =  movehit
+Trigger4 = random<155+55*(life<lifemax*0.15)+55*(life<lifemax*0.35)+ 155*((helper(32000),var(22)>0)||(helper(32000),var(26)>0))+155*(helper(34000),var(56)>1800)+333*(helper(34000),var(56)>2400)
+Trigger4 = EnemyNear(var(55)),life < 0.35*EnemyNear(var(55)),lifemax
+
+Trigger5 =  stateno = 210    || stateno = 220             ;果断条件
+Trigger5 =  movehit
+Trigger5 = random< (0.5+0.5*(palno=[10,12]))*(155 + 555*(life < lifemax*0.35   ) + 155*(fvar(22)>=5)  + 155*(fvar(22)>=5 && life < lifemax*0.5 ))
+Trigger5 = EnemyNear(var(55)),life < 0.35*EnemyNear(var(55)),lifemax
+
+;站立 2400  狂三
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2400
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = numhelper(2450)= 0      ;不存在狂三
+triggerall = Power >= 2000            ;3000   为了演出的多样化 减少消耗
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = numhelper(8102)=0      ;不存在 黑暗球
+Triggerall = EnemyNear(var(55)),movetype = H  &&  ( EnemyNear(var(55)),stateno != [120,159])
+TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [-3,155]
+TriggerAll =      (  (enemynear,pos x - pos x)*facing  )     > 0
+Triggerall = P2BodyDist Y > -65  -15*(EnemyNear,backedgedist < 25)                                                                      ;helper(32000),var(50)>0是被吊打900帧之后启动的果断
+Triggerall =( random % (3-1*(life < 0.85*lifemax ||(helper(32000),var(22)>0) ) -1*(life < 0.35*lifemax  || (EnemyNear,GetHitVar(hitcount) >30)))= 0  ) || power >4000 || helper(32000),var(50)>0
+                                                                                                                     ;[-450 +350*(fvar(22)>=5 && power>=3000 && (EnemyNear,GetHitVar(hitcount) < 9)) , -750]
+Trigger1 = var(47) - 150*(life < 0.5*lifemax) - 150*(life < 0.35*lifemax) - 20*fvar(22) - 200*(helper(32000),var(22)>0)  = [-450, -750]
+Trigger1 = random > 555 +555*(numhelper(2650)> 0) - 222*(life < 0.5*lifemax)  - 222*(EnemyNear,life < 0.5*EnemyNear,lifemax)  -555*(helper(32000),var(22)>0) -555*(EnemyNear,GetHitVar(hitcount) >30) ;2200未 假冷却
+Trigger1 = fvar(19)>=1           ;连段 用
+Trigger1 = stateno = 220  ||   stateno = 1011 && movecontact && animelemtime(5) >0  ||  stateno = 1210 && (enemynear,movetype = H && p2dist x<150) && animelemtime(8) >0
+
+Trigger2 = numhelper(2650) = 0 || (numhelper(2650) > 0 && random <333) ||  EnemyNear,backedgedist < 25    ;没有琴里的时候再用   或者  对方靠墙
+Trigger2 = random <333+666*(helper(32000),var(22)>0)||random <155+111*(life < 0.85*lifemax)+111*(life < 0.5*lifemax)+333*(life < 0.25*lifemax)+777*(EnemyNear,life<0.25*EnemyNear,lifemax && life < 0.85*lifemax )-999*(numhelper(2650) != 0)
+Trigger2 = fvar(19)>=1           ;连段 用
+Trigger2 =  stateno = 1011 && movecontact && animelemtime(5) >0  ||  stateno = 1210 && (enemynear,movetype = H && p2dist x<120) && animelemtime(8) >0
+
+Trigger3 = stateno = 220  && movehit
+Trigger3 = fvar(19)=1
+Trigger3 = life < 0.35*lifemax   ||    (helper(32000),var(22)>0) && (helper(32000),var(26)>0) && random % 2= 0
+
+Trigger4 = helper(32000),var(50)>0             ;被吊打900F之后 变得果断
+Trigger4 = stateno = 210  ||  stateno = 220
+Trigger4 = movehit
+Trigger4 = fvar(19) =1
+
+Trigger5 = 0 ;乱舞后直接搬运 OFF
+Trigger5 = stateno = 2101 &&  animtime >= -1
+Trigger5 = (EnemyNear(var(55)),pos x - pos x)*facing  > 200
+Trigger5 = EnemyNear(var(55)),pos Y < -50
+Trigger5 = !inguarddist && !enemy,numproj
+Trigger5 = fvar(19) =1
+
+Trigger6 = 1
+Trigger6 = fvar(22)>= 5    ;防止 干扰
+Trigger6 = fvar(19) = 1    ;连段
+Trigger6 = stateno = 200  && movehit   && time > 2 ;   ||  stateno = 200  &&   time < 2
+Trigger6 = random < 333
+Trigger6 = inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+
+
+;站立 2200   冲拳 超杀
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2200
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+;triggerall = Power >= 1000         ;防止尴尬
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = (EnemyNear(var(55)),pos x - pos x)*facing > 0
+TriggerAll = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 145
+;TriggerAll = PrevStateNo != [120,159];(ある条件で発動しない対策)
+
+
+Trigger1 = fvar(19)=0             ;立回用    凹
+Trigger1 = EnemyNear, vel Y > -1
+trigger1 = var(17)=0   ;非特殊时长
+trigger1 = var(20)=0   ;防止挡身
+Trigger1 = life < 0.95*lifemax   &&  life > 0.35*lifemax
+Trigger1 = P2BodyDist X - 3*(EnemyNear,Vel x) = [45,95]   ;不同于连段 ，较远
+Trigger1 = EnemyNear,stateno >= 200
+Trigger1 = EnemyNear,Vel x =[-0.5,0.5]
+Trigger1 = EnemyNear,ctrl = 0
+Trigger1 = EnemyNear,movetype != H
+;Trigger1 =!InGuardDist
+;Trigger1 = EnemyNear,Stateno != [120,159]
+Trigger1 = P2BodyDist Y > -65
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = random <  (0.1+0.1*(7-fvar(22))) * (222*(fvar(18)= 2) + 111*((EnemyNear,animtime =[-15,-10]) && var(49)> 0))
+
+Trigger2 = fvar(19)=1            ;连段 用
+Trigger2 = var(47) < -400+300*(0)*(fvar(22)>=5 &&(EnemyNear,StateType != A)&&power>=3000 && (EnemyNear,GetHitVar(hitcount) < 9)) -10*fvar(22) +200 -400*(helper(32000),var(22)>0) ;补正  ;连段时长
+Trigger2 = random >  666
+Trigger2 = P2BodyDist X = [-40,45]
+Trigger2 = P2BodyDist Y > -50
+Trigger2 =  stateno = 210;220
+Trigger2 = movehit
+
+;Trigger3 = var(47) < -400
+;Trigger3 = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 105
+Trigger3 = fvar(19)>0 ;=2            ;连段 用
+Trigger3 = stateno = 1011 && movecontact   && animelemtime(5) >0
+Trigger3 = random < 555+555*(numhelper(2650)> 0)  +555*(  var(47) < -180  )  ; 等待不用时，可以接2300
+
+Trigger4 = fvar(19)= 1            ;连段 用
+Trigger4 = stateno = 1210 && (enemynear,movetype = H && p2dist x<150) && animelemtime(8) >0   && fvar(11)=1
+
+Trigger5 = fvar(19)= 1            ;连段 用
+Trigger5 = stateno = 1220 && movehit
+Trigger5 = EnemyNear,statetype != A
+;Trigger5 = random < 999
+
+Trigger6 = 0
+Trigger6 = palno >= 10
+Trigger6 = fvar(19)=1            ;连段 用
+Trigger6 = life < lifemax*0.75
+Trigger6 = EnemyNear(var(55)),life /( EnemyNear(var(55)),lifemax ) > 0.75
+;Trigger6 = random >  855         ;对待强敌 防止对方血皮之力
+Trigger6 = P2BodyDist Y > -65
+Trigger6 = stateno = 210 &&  movehit
+
+
+
+
+;站立 2100  主力凹技     召唤决斗
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2100
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = Power >= 3000   ||  power >= 2000  && (random % 2 = 0  || life < 0.5*lifemax  )
+triggerall = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+;triggerall = random % (2+1*(fvar(22)<3 ) ) = 0   || fvar(22) >= 5
+triggerall = fvar(19) = 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+triggerall =  EnemyNear(var(55)),stateno != 5210
+TriggerAll = movetype != H    ||  ((stateno = [150,153] )&& time > 15)
+TriggerAll = (EnemyNear(var(55)),vel x = [-2.5,2.5])|| backedgedist < 25 && EnemyNear(var(55)),vel x > 0
+TriggerAll = EnemyNear(var(55)),StateType != L
+triggerall = (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) -5*(EnemyNear(var(55)),vel x)=[-55,55]
+TriggerAll = P2BodyDist Y = [-90,90]
+TriggerAll = EnemyNear(var(55)),vel Y >= 0
+triggerall = EnemyNear(var(55)),facing != facing  ||  EnemyNear(var(55)),StateType = A    ;特别
+
+
+
+Trigger1 = EnemyNear,movetype != H               ;立回用    凹
+Trigger1 = EnemyNear,Vel x < 8    ||   backedgedist < 55
+trigger1 = var(17)=0   ;非特殊时长
+Trigger1 = (EnemyNear,time < 5 && EnemyNear,animtime > -120) ||   EnemyNear,animtime > -7 ; ||  EnemyNear,Statetype = A
+;Trigger1 =!InGuardDist
+;Trigger1 = EnemyNear,Stateno != [120,159]
+Trigger1 = EnemyNear,Movetype = A   ||  (EnemyNear,ctrl = 0 && EnemyNear,stateno >= 200  ) || EnemyNear,Statetype = A
+Trigger1  = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])&& life < 0.5*lifemax
+Trigger1 = random < (0.4+0.6*(life < lifemax*0.95))*(0.4+0.1*fvar(22))+(222 +111*(Power > 4500) + 111*(life < lifemax*0.85)+ 111*(life < lifemax*0.55) + 222*(life < lifemax*0.35) )   ;111     凹的概率
+
+trigger2 = random % (3 -1*(helper(34000),var(56)>(1800 -100*fvar(22)) ) -1*(helper(34000),var(56)>2400)  )=0  ;随时间 消除变招，硬凹
+Trigger2 = random < 0.5*fvar(22)*(155+333*(helper(34000),var(56)>(1800 -100*fvar(22)) )+111*(power>3500)+55*(power>4500) + 44*fvar(22) +111*(var(49)>0)  +55*(life<lifemax*0.75)+55*(life<lifemax*0.55)+55*(life<lifemax*0.35) )   ;有过判定    33,44
+Trigger2 = power >= 2000+1000
+Trigger2 = fvar(19)= 0
+trigger2 = var(17)=0   ;非特殊时长
+;Trigger2 = var(49)>0;有过判定
+Trigger2 = EnemyNear,Stateno >= 200    &&   EnemyNear,ctrl = 0
+Trigger2 = stateno = 750 && animelemtime(4)>0         ;自我【破防】
+
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149]);&& life < 0.5*lifemax
+Trigger3 = !inguarddist
+Trigger3 = (helper(32000), inguarddist)    || (helper(33000), inguarddist)           ;可能的背后攻击
+Trigger3 = random < 111 + 111*fvar(22)  +111*(life < lifemax*0.95) +222*(EnemyNear,vel Y !=[-5,5]) +222*(EnemyNear,statetype = A)
+
+Trigger4 = stateno = 131 ;蹲防
+Trigger4 = inguarddist
+Trigger4 = EnemyNear,time < 5
+Trigger4 = EnemyNear,Movetype = A
+Trigger4 = EnemyNear, StateType = A
+Trigger4 = random < 111+ 33*fvar(22) +111*(var(49)>0)  + 111*(backedgedist < 25)      ;有过判定
+
+trigger5 = Enemy,HitDefAttr = SCA, AT
+trigger5 = (stateno = [120,149] ) || ((stateno = [150,153] ) && time > 15)
+
+
+Trigger6 = fvar(19) = 0
+Trigger6  = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149]) ;||(stateno = 5120 && animtime = -1)
+Trigger6 = EnemyNear,Vel x >=0
+trigger6 = var(17)=0   ;非特殊时长
+Trigger6 = (EnemyNear,ctrl = 0 && EnemyNear,stateno >= 200      )
+Trigger6 = EnemyNear,Movetype = A   &&  EnemyNear,time > 3                        ;此句 为AI强度的【关键】 系数用了0.2
+Trigger6 = random < 0.2*(fvar(22))*(222+111*(Power >3500 )+ 222*( backedgedist < 25 ) +111*(life < 0.85*lifemax) +111*(life < 0.55*lifemax) +111*(life < 0.35*lifemax)+222*(EnemyNear,Statetype = A )+20*var(49) )
+
+trigger7 = fvar(19) = 0   ;立回
+trigger7  =(numhelper(8102)>0)
+trigger7  = (stateno = 220  && time < 2)    ||   (Ctrl ||(stateno = [10,12])||(stateno = 21)||stateno = 100 )
+trigger7  = EnemyNear(var(55)),movetype = A
+trigger7  = EnemyNear(var(55)),prevstateno = [120,159]
+trigger7  = random < 222 + 222*(life < lifemax * 0.5)  + 222*(life < lifemax * 0.35)+ 222*(life < lifemax * 0.15)
+
+;------------------------------------------------------
+;立 230                              ;发波落地的变化
+[State -3, Stand Light Punch-2]
+type = ChangeState
+value = 230
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerAll = fvar(19) = 0
+
+Triggerall = P2BodyDist Y = [-32,10]
+Triggerall  = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+;Triggerall = P2Movetype = H
+Triggerall = EnemyNear,stateno = [120,159]
+Triggerall = P2Dist X > 0
+Triggerall = !InGuardDist
+
+Trigger1 = random < 250
+Trigger1 = P2BodyDist X = [20,45]      ;80
+Trigger1 =  ProjGuarded8659 = 1    ||  ProjGuarded8669 = 1
+
+
+
+;立 105          连段 ;230之后变化
+[State -3, Stand Light Punch-2]
+type = ChangeState
+value = 105
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerAll = fvar(19) = 1
+Triggerall = P2BodyDist Y = [-32,10]
+;Triggerall  = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Triggerall = EnemyNear,statetype != A
+Triggerall = (EnemyNear(var(55)),pos x - pos x)*facing  > 0
+;Triggerall = !InGuardDist
+
+Trigger1 =  !InGuardDist  &&  !enemy,numproj
+Trigger1 = random < 777   -222*(life < 0.85*lifemax )   -111*(life < 0.55*lifemax )
+trigger1 = StateNo = 230 && animelemtime(7) = 1   &&    fvar(11) >0
+;Trigger1 =  ProjGuarded8659 = 1    ||  ProjGuarded8669 = 1
+
+
+
+;------------------------------------------------------
+;---------------------------------------------------------------------------
+;(立回)
+;---------------------------------------------------------------------------
+      ;前 闪避              立回
+[State -3, 1000]
+type = ChangeState
+value = 1000
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(31)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = var(17)= 0 ;非长时
+triggerall = (EnemyNear(var(55)),statetype != L)
+triggerall =  EnemyNear(var(55)),stateno != 5210
+triggerall =  EnemyNear(var(55)),stateno != [100,109]   ;对方  非跑步 或 后跳
+triggerall  = fvar(19)=0           ; || ( fvar(19)=1 && numhelper(2350)> 0  )
+triggerall  =(EnemyNear(var(55)),pos x - pos x)*facing  > 0
+triggerall  = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[10,95]
+TriggerAll = P2BodyDist X - 5*(EnemyNear(var(55)),Vel x)*(EnemyNear(var(55)),Vel x>0)*(1-2*(EnemyNear(var(55)),facing =facing)) = [10,55]
+Triggerall = P2bodyDist Y  + 5*( EnemyNear(var(55)),vel y) *( EnemyNear(var(55)),vel y > 0) > -85
+Triggerall = EnemyNear(var(55)), statetype != A  ||  EnemyNear(var(55)), pos Y  +5*( EnemyNear(var(55)),vel y) < -35 +20* (EnemyNear(var(55)),vel y<0)
+Triggerall = random < 999-999*(  (EnemyNear(var(55)),Vel x !=[-9,9]) && (EnemyNear(var(55)),movetype = I) )
+
+trigger1  = random < (55+555* (EnemyNear(var(55)),statetype = A) )*(0.1+0.3*(life>lifemax*0.85)+0.3*(life>lifemax*0.55)+0.3*(EnemyNear(var(55)),statetype = A))*(1.1-0.1*fvar(22))
+trigger1  =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger1 =  EnemyNear(var(55)),stateno = [200,999]
+;trigger1 =  EnemyNear(var(55)),ctrl = 0
+trigger1  = EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime > 15  || ( EnemyNear(var(55)), statetype = A && life>lifemax*0.85  );    ；对长时间技能   or  对空
+trigger1  =  EnemyNear(var(55)),movetype = A
+trigger1  = var(19) <= 5    ;对方没有停时
+
+trigger2  = random < (55+555* (EnemyNear(var(55)),statetype = A) )*(0.1+0.3*(life>lifemax*0.85)+0.3*(life>lifemax*0.55)+0.3*(EnemyNear(var(55)),statetype = A))*(0.4+0.1*fvar(22))
+trigger2  =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger2  =  EnemyNear(var(55)),stateno = 50  && EnemyNear(var(55)),vel x > 0
+
+
+
+      ;前 闪避              立回
+[State -3, 700]
+type = ChangeState
+value = 700
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(37)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = var(17)= 0 ;非长时
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear,stateno != 5210
+triggerall  = fvar(19)=0           ; || ( fvar(19)=1 && numhelper(2350)> 0  )
+triggerall  = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[45-40*( EnemyNear(var(55)),vel x > 15  ),105]
+
+trigger1  = random % 2 = 0
+trigger1  = stateno = 1200 ;||  stateno = [120,149]
+trigger1 =  EnemyNear(var(55)),stateno >= 200 &&   EnemyNear(var(55)),ctrl = 0
+trigger1  =  EnemyNear(var(55)),animtime < - 31  - 3   ;  ||  EnemyNear(var(55)),vel x > 3.5    ；对长时间技能
+trigger1  = time <= 5
+trigger1  = var(19) <= 5
+
+trigger2  = stateno = 1200  && time >= 6     ||  stateno = 100  ||   stateno = [120,149]
+trigger2  = Enemy,HitDefAttr = SCA,AT                                        ;对投技
+trigger2  = backedgedist < 55      ||  EnemyNear(var(55)),vel x > 3.5
+
+trigger3  =    backedgedist < 55      ||  EnemyNear(var(55)),vel x > 3.5
+trigger3 = fvar(18) < 2                                ;非 机会 2
+trigger3  = random < 25*fvar(22)*(EnemyNear,movetype=A) + 222*(p2dist x < 145 && EnemyNear,stateno >= 200)   + 222*(p2bodydist x < 55 && p2movetype =A) + 222*(p2bodydist x < 95 && p2movetype =A)
+trigger3  = stateno = 1200    && time >= 6                       ;集气中
+trigger3  =  inguarddist    ||    helper(32000),   inguarddist    ||  helper(33000),  inguarddist || (p2bodydist x < 50 && p2movetype =A)
+
+trigger4  = 0
+trigger4  = stateno = 100  && time >= 4
+trigger4  = ( fvar(19)=1 && numhelper(2350)> 0  )            ;跑步中，且折纸突击命中
+trigger4  =  inguarddist    ||    helper(32000),   inguarddist    ||  helper(33000),  inguarddist
+trigger4  = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 95
+
+trigger5  = stateno = [120,149]
+trigger5  =   helper(34000),   inguarddist   = 0                    ;本体无需防御，但其他需要
+trigger5  =  inguarddist    ||    helper(32000),   inguarddist    ||  helper(33000),  inguarddist
+trigger5  = Enemy,HitDefAttr = SCA, AA, AP,AT   ||    enemy,numproj    ;敌人未出手，却制造了援助来攻击
+trigger5  = var(49)=0
+trigger5  = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 125
+
+;trigger6 =  EnemyNear(var(55)),facing  != facing
+trigger6 = stateno = [120,149]
+trigger6 = random <  444 + 444*( EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime > 33)    + 444*(EnemyNear(var(55)),animtime < -33)
+trigger6 =  EnemyNear(var(55)),stateno != 0            ;不要中同样的压制
+trigger6 =  EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13)
+
+Trigger7 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger7 = EnemyNear(var(55)),vel x > 15                ;对抗  高速推进
+trigger7 =  EnemyNear(var(55)),stateno >= 200 &&   EnemyNear(var(55)),ctrl = 0
+trigger7 = var(49)>0    ||  EnemyNear(var(55)),time - EnemyNear(var(55)),animtime >45
+
+Trigger8 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger8 = EnemyNear(var(55)),vel x = [-0.5,0.5]
+trigger8 =  EnemyNear(var(55)),stateno >= 200 &&   EnemyNear(var(55)),ctrl = 0
+trigger8 = EnemyNear(var(55)),movetype = A
+trigger8 = EnemyNear(var(55)),animtime = [-44-5,-28-5]
+trigger8 = EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime  > 40
+
+trigger9 = stateno = 105  && time = 1  ;||   stateno = 400  && time = 1  || stateno = 120  || stateno = 140 || stateno = 100        ;vs高速
+trigger9 = random < 155+155*(backedgedist < 25)+155*(EnemyNear(var(55)),vel x > 15)+155*(EnemyNear(var(55)),vel x > 7.5) +155*(  (EnemyNear(var(55)),time - EnemyNear(var(55)),animtime > 45) && EnemyNear(var(55)),vel x > 0 )
+
+ ;小跳   躲技能     +++++           【核心立回】
+[State -3, 105]
+type = ChangeState
+value = 105
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) > 0
+triggerall = helper(32000),var(16)=0   ;cooldown
+triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )
+triggerall = var(17)=0   ;非特殊时长
+triggerall = fvar(16) =0    ;非特例
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear,stateno != 5210
+triggerall  = fvar(19)=0
+
+trigger1  = stateno = 210    ||  stateno = 410
+trigger1  = movehit
+trigger1  = fvar(19)=0       ;对方霸体或有helper格挡
+
+trigger2  =  0
+trigger2  = stateno = [120,149]
+trigger2  =  inguarddist    ||    helper(32000),   inguarddist    ||  helper(33000),  inguarddist
+trigger2  = Enemy,HitDefAttr = SCA, AA, AP,AT           ;敌人未出手，却制造了援助来攻击
+trigger2  = var(49)=0
+trigger2  = !enemy,numproj
+
+
+trigger3 = fvar(18) < 2                                ;非 机会 2
+trigger3  = random < 25*fvar(22)*(EnemyNear,movetype=A) + 222*(p2dist x < 145 && EnemyNear,stateno >= 200)   + 222*(p2bodydist x < 55 && p2movetype =A) + 222*(p2bodydist x < 95 && p2movetype =A)
+trigger3  = stateno = 1200
+trigger3  =  inguarddist    ||    helper(32000),   inguarddist    ||  helper(33000),  inguarddist || (p2bodydist x < 50 && p2movetype =A)
+
+trigger4 = random <  999
+trigger4 =  EnemyNear(var(55)),stateno != 0   ;不要中同样的压制
+trigger4 = stateno = [120,149]
+trigger4 =  EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13)
+
+trigger5 = 0
+trigger5 = stateno = 100       ;安全时 闲逛
+trigger5  = (EnemyNear(var(55)),pos x - pos x)*facing = [150,250]
+trigger5  = random < 55
+trigger5  =  !inguarddist   &&   helper(32000),   inguarddist =0   &&  helper(33000),  inguarddist  =0
+trigger5  = !enemy,numproj
+
+trigger6  = stateno = 1200  && time >= 6     ||  stateno = 100  ||   stateno = [120,149]
+trigger6  = Enemy,HitDefAttr = SCA,AT
+
+trigger7  = fvar(18) = 0              ;是否 有机可乘
+trigger7  = random % 2 = 0  || fvar(22) >= 3
+trigger7  = stateno = 200   ||  stateno = 210  ||  stateno = 220  ||  stateno = 400   ||  stateno = 410 ; ||  ( stateno = 100 && p2dist x < 99&& time > 2)
+trigger7 =  EnemyNear(var(55)),stateno >= 200 &&   EnemyNear(var(55)),ctrl = 0
+trigger7  = time <= 2                         ;  ||  ( stateno = 100 && p2dist x < 99&& time > 2)
+trigger7  = var(19) <= 2-1  ||  EnemyNear(var(55)),time - var(19) > 20 || (EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )  ;简单的骗技能
+
+
+trigger8  = stateno = 1200  && time >= 6
+trigger8 =  EnemyNear(var(55)),stateno >= 200 &&   EnemyNear(var(55)),ctrl = 0
+trigger8  = time <= 5
+trigger8  = var(19) <= 5
+
+trigger9  = stateno = 1200  && time >= 6
+trigger9  = random % 2 = 0
+trigger9 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - 5*( EnemyNear,vel x)=[-55,25]
+
+
+trigger10   = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])        ;防止 挡身的一种
+trigger10  = EnemyNear,ctrl = 0  &&  (EnemyNear, stateno >= 200  || EnemyNear, stateno < 200 && inguarddist   )
+trigger10  =( EnemyNear,time > 20 && var(49)=0   )  ||  ( EnemyNear,movetype =H &&( EnemyNear,stateno !=[120,159] )&& fvar(19)= 0   )
+trigger10  = random < 666+333*(!enemy,numproj)
+
+trigger11   = stateno = [120,149] ; Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger11   = EnemyNear,stateno >= 200  ||    ( EnemyNear,stateno = [120,159] )
+trigger11   = EnemyNear,time > 20 &&   EnemyNear, vel x = 0            ;防止 其他形式的原地挡身
+trigger11  =  random < 111 +111*(!enemy,numproj) + 111*(EnemyNear,time > 25)  + 111*(EnemyNear,time > 30)  + 111*(EnemyNear,time > 35)
+;trigger11  = EnemyNear,stateno != A
+
+trigger12  = fvar(18) = 0              ;是否 有机可乘
+trigger12  =   Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])||stateno = 1200 && time >6
+trigger12  =  !inguarddist
+trigger12  =   helper(32000),   inguarddist    ||  helper(33000),  inguarddist            ;防止 自身忽视的 近距离 逆向等攻击
+trigger12  =    (  (enemynear,pos x - pos x)*facing  )     = [-40,40]
+
+trigger13  = fvar(18) = 0              ;是否 有机可乘
+trigger13  =   Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])||stateno = 1200 && time >6
+trigger13  =  enemynear,pos y < -35
+trigger13  =   EnemyNear,ctrl = 0  &&  EnemyNear, stateno >= 200       ;防止跳跃 逆向攻击
+trigger13  =   enemynear, vel x >0
+trigger13  =   enemynear, movetype = A
+trigger13  =   (  (enemynear,pos x - pos x)*facing  )   = [-25,5]
+
+trigger14  = fvar(18) = 0              ;是否 有机可乘
+trigger14  =  stateno = 120
+trigger14  =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 25
+trigger14  = EnemyNear(var(55)),stateno = helper(33000),var(21)  ||   EnemyNear(var(55)),stateno = helper(33000),var(22) ||  EnemyNear(var(55)),stateno = helper(33000),var(23) ||  EnemyNear(var(55)),stateno = helper(33000),var(24)
+trigger14 = EnemyNear(var(55)),time = [2,15]                   ;少了 2个记录
+trigger14 =  EnemyNear(var(55)),stateno != 0  ;与变量有关  还是写上
+
+trigger15  = stateno = 400  ;  ||  stateno = 200
+trigger15  = time < 2
+trigger15  = EnemyNear(var(55)),vel x !=[-15,15]
+trigger15  = fvar(19)=0
+
+
+;---------------------------------------------------
+;蹲 A              立回     移至上方
+;---------------------------------------------------
+
+
+;站立 后B        立回
+[State -3, 220]
+type = ChangeState
+value = 220
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >0
+triggerall = fvar(19) = 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = var(17)=0   ;非特殊时长
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerall = random < 999- 999*(numhelper(2003)>0 && helper(2350),time < 20+20 )
+TriggerAll = random < 999 -999*(EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )
+TriggerAll = P2BodyDist X - 5*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [60-30*(EnemyNear, facing = facing),100]
+;TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[65, 105]
+TriggerAll =    (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = P2bodyDist Y  + 5*( EnemyNear,vel y) *( EnemyNear,vel y > 0) > -70  ;20
+Triggerall = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)||(stateno = [120,149])
+TriggerAll = var(20)=0
+
+Trigger1 = 1
+Trigger1 = !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+Trigger1 = random % ( 2 + 1*(life < 0.85*lifemax)  + 1*(life < 0.55*lifemax) + 1*(life < 0.35*lifemax)     )   =0
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = random < 0.1*(7-fvar(22))*(25+ 55*(EnemyNear(var(55)),statetype = C)   +  55*(EnemyNear,Stateno = [120,159])   +  55*(p2bodydist x > 75) )
+
+Trigger2 = 0
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger2 = EnemyNear, facing = facing
+trigger2 = EnemyNear,animtime  < -17   || fvar(22) = 1  ||( EnemyNear,statetype = A &&  EnemyNear,pos y +8*(EnemyNear,vel y) <-35 )
+trigger2 = fvar(18)= 2    ;中等机会
+
+;---------------------------------------------------------------------------
+;(ガード関連)                       防御有关
+;---------------------------------------------------------------------------
+;                   ==========[防御]=================
+; ==========================================================
+; ------------------GUARD ------------------ 778899
+; ==========================================================
+
+
+[State -3]
+type = ChangeState
+value = 120
+triggerAll = EnemyNear,MoveType != H
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = stateno != [150,155]
+;triggerAll = stateno = 50  && time > 19  ||    stateno != 50
+triggerall = Statetype != A
+triggerall = fvar(19)=0  ;对方非受击
+;triggerall = fvar(18) = 0
+triggerall = ctrl ||(stateno = [10,12]) || stateno = 21 ;|| stateno = 100 ;
+triggerall =!(EnemyNear,HitDefAttr = SCA, AT)
+;triggerall = var(49) > 0  ;
+
+
+trigger1 = random < 999 - 999* (EnemyNear,facing =facing && p2dist x > 0 && p2bodydist x < (25+25*( !Enemy,numproj)) && var(17)=0 &&EnemyNear,statetype != A   )
+;triggerall = Random <= var(31)*80 || var(31) > 9
+trigger1 = inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+
+trigger2 = 0
+trigger2 = helper(32000), inguarddist
+trigger2 = !Enemy,numproj
+trigger2 = Enemy,HitDefAttr = SCA, AA, AP
+trigger2 = EnemyNear,facing != facing
+trigger2 = var(49) = 0                   ;敌人没出手 却有攻击判定
+
+
+
+
+
+
+
+
+;---------------------------------------------------------------------------
+
+;---------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+
+  ;------------------------------------------------------
+    ;   立回
+;立 轻击
+[State -3, Stand Light Punch-2]
+type = ChangeState
+value = 200
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerAll = fvar(19)= 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerall = EnemyNear,StateType = A   ;敌人在空中 限定
+TriggerAll = random < 999-999*(EnemyNear,movetype = I && EnemyNear, vel x > 5 && EnemyNear,stateno>= 200)
+TriggerAll = P2BodyDist Y + 7*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y > 0) -25*(EnemyNear(var(55)),vel Y< 0) = [-35,-55]    ;防止起跳
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [-3,25] ; +5
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+;TriggerAll = (EnemyNear,StateNo != [120,159])
+TriggerAll = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+triggerall = var(17)=0   ;非特殊时长
+
+;trigger1 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - P2bodyDist X = [-15, 15]  ;距离差异不要太大，否则可能是helper
+trigger1   = 0
+Trigger1 = EnemyNear,Movetype != H
+Trigger1 =      (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 15
+Trigger1 =      (  (enemynear,pos x - pos x)*facing  )     > 0
+Trigger1 = EnemyNear,statetype != A ||  EnemyNear,stateno < 200
+Trigger1 =  random < 1-333*(InGuardDist)+ 888*( EnemyNear,animtime =[-12,-6] )
+
+;trigger2 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - P2bodyDist X = [-15, 15]  ;距离差异不要太大，否则可能是helper
+trigger2   = 0
+trigger2   = (EnemyNear,statetype != A) && (EnemyNear,statetype != L)
+trigger2   = EnemyNear,Movetype = I
+trigger2   = EnemyNear,stateno >=200        ;压翻滚起身
+trigger2   = EnemyNear,vel X > 0
+trigger2   = EnemyNear,ctrl = 0
+trigger2   = (( EnemyNear,animtime =[-8,-6]  ) &&  Enemy,NumProj = 0 )
+
+Trigger3 =  1
+Trigger3 =   (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 20
+Trigger3 =   (  (enemynear,pos x - pos x)*facing  )     > 0
+Trigger3 =  EnemyNear,facing = facing
+Trigger3 =  EnemyNear,StateType = A
+
+
+ ;------------------------------------------------------
+;------------------------------------------------------
+  ;   连段
+;立 轻击
+[State -3, Stand Light Punch-2]
+type = ChangeState
+value = 200
+triggerall = var(59) >= 1
+triggerall = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = random < 999- 999*(EnemyNear(var(55)),stateno = 3222 && EnemyNear(var(55)),movetype = H)
+triggerall = random < 999- 999*(EnemyNear,pos Y > -10   &&   EnemyNear,vel Y >= 0  && EnemyNear, backedgedist > 25 && EnemyNear,statetype = A )+ 999*(numhelper(2003)>0)
+TriggerAll = P2BodyDist Y + 8*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y > 0) = [-50-(4*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y > 0)),50]
+;TriggerAll = P2BodyDist Y> -55-5*( EnemyNear,vel Y > 1)-5*( EnemyNear,vel Y > 1.5)-5*( EnemyNear,vel Y > 2)-5*( EnemyNear,vel Y > 2.5)-5*( EnemyNear,vel Y > 3)-5*( EnemyNear,vel Y > 3.5)-5*( EnemyNear,vel Y > 4)
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 30 ; +5
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0; +5
+
+;Trigger1 = (EnemyNear,StateNo != [120,159])
+trigger1 = helper(32000),var(46)=0   ;刚刚1610后跳斩 落地后  不使用
+trigger1 = helper(32000),var(17)=0   ||  frontedgedist < 45   ;cooldown  -----防止  790之后 立刻连招容易失误
+Trigger1 =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 25 +3*(numhelper(2350)>0 && helper(2350),time < 95)
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+Trigger1 = EnemyNear,Movetype = H
+
+trigger2   = fvar(19)=1
+trigger2   = stateno = 400                 ;连段
+trigger2  = (p2bodydist X = [-5,25])   ;15
+trigger2   = movehit
+trigger2   = EnemyNear,backedgedist < 25
+trigger2   = EnemyNear,statetype = A
+;trigger2 = helper(32000),var(40)=0   ;cooldown
+;Trigger2 = P2BodyDist Y > -20    ;24
+
+
+
+
+
+
+;蹲下 A                         ;连段
+[State -3, 400]
+type = ChangeState
+value = 400
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = statetype != A
+triggerall = EnemyNear,statetype != L  ;||  p2stateno = 5210
+triggerall =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 22 ;+5*( EnemyNear,vel x)*( EnemyNear,vel x>0)   ;第6帧有判定
+triggerall =   (  (enemynear,pos x - pos x)*facing  )     > 0
+Triggerall = !InGuardDist  || random < 333 + 666*(EnemyNear,facing = facing )
+Triggerall = P2BodyDist Y > -15  -5  ;24
+
+trigger1 = EnemyNear,statetype != A
+trigger1   = stateno = 200                 ;连段
+trigger1   = movecontact
+
+trigger2   = fvar(19)=1
+trigger2   = stateno = 200                 ;连段
+trigger2  = (p2bodydist X = [-5,25])   ;15
+trigger2   = movehit
+trigger2   = EnemyNear,backedgedist < 25
+trigger2   = EnemyNear,statetype = A
+trigger2 = helper(32000),var(40)=0   ;cooldown
+Trigger2 = P2BodyDist Y > -15   ;24
+
+
+;防御中爆气 自身破防  战术+记录
+[State -3, 750]
+type = ChangeState
+value = 750
+
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(18)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = power >= 1000
+triggerall = p2bodydist Y > -95
+triggerall =  EnemyNear(var(55)),stateno != 0
+;triggerall =  (  (enemynear,pos x - pos x)*facing  )     > 0
+Triggerall = EnemyNear,ctrl = 0
+Triggerall = var(17)=0   ;||    random < 2      ;非特殊时长
+triggerall = statetype != A
+triggerall = ((stateno = 150   || stateno = 152  ) && (time = [1,15+2*fvar(22)] )) || ((stateno = 151   || stateno = 153  )   &&   (time = [1,5+1*fvar(22)] ))
+;triggerall = (stateno = [150,153])    &&   (time > 1)
+
+Trigger1 = 0
+Trigger1 = statetype = C
+trigger1 = EnemyNear(var(55)),movetype = A  || p2movetype = A
+trigger1 =  EnemyNear(var(55)),statetype = A
+
+Trigger2 = 0
+Trigger2 = statetype = S
+trigger2 = EnemyNear(var(55)),movetype = A || p2movetype = A
+trigger2 =  EnemyNear(var(55)),statetype = C
+
+trigger3 = EnemyNear(var(55)),movetype = A  || p2movetype = A
+trigger3 =(Enemy,HitDefAttr = SCA, AT)
+
+trigger4 =  EnemyNear(var(55)),stateno = helper(33000),var(11)     &&  helper(33000),var(11)  != 0  ;记录过的对方破防账号
+trigger5 =  EnemyNear(var(55)),stateno = helper(33000),var(12)     &&  helper(33000),var(12)  != 0  ;记录过的对方破防账号
+trigger6 =  EnemyNear(var(55)),stateno = helper(33000),var(13)     &&  helper(33000),var(13)  != 0  ;记录过的对方破防账号
+
+;trigger7 =  EnemyNear(var(55)),stateno = helper(33000),var(21)     &&  helper(33000),var(21)  != 0  ;记录过的对方起手账号
+;trigger8 =  EnemyNear(var(55)),stateno = helper(33000),var(22)     &&  helper(33000),var(22)  != 0  ;记录过的对方起手账号
+;trigger9 =  EnemyNear(var(55)),stateno = helper(33000),var(23)     &&  helper(33000),var(23)  != 0  ;记录过的对方起手账号
+
+;trigger10 =  EnemyNear(var(55)),stateno = helper(33000),var(24)    &&  helper(33000),var(24)  != 0   ;记录过的对方起手账号
+;trigger11 =  EnemyNear(var(55)),stateno = helper(33000),var(25)    &&  helper(33000),var(25)  != 0   ;记录过的对方起手账号
+;trigger12 =  EnemyNear(var(55)),stateno = helper(33000),var(26)    &&  helper(33000),var(26)  != 0   ;记录过的对方起手账号
+
+trigger7 = EnemyNear(var(55)),stateno = helper(33000),var(7)  &&  helper(33000),var(7) !=0      ;记录过的对方投技账号
+trigger8 = EnemyNear(var(55)),stateno = helper(33000),var(8)  &&  helper(33000),var(8) !=0      ;记录过的对方投技账号
+trigger9 = EnemyNear(var(55)),stateno = helper(33000),var(9)  &&  helper(33000),var(9) !=0      ;记录过的对方投技账号
+
+trigger10 =random <(0.2+0.2*(var(46)>60)+0.3*(var(46)>120)+0.3*(var(46)>180))*(55+55*(life<0.75*lifemax)+55*(life<0.55*lifemax)+55*(life<0.35*lifemax)+666*( EnemyNear(var(55)),time-var(19)>20))
+
+
+
+;防御中爆气 自身破防   概率
+[State -3, 750]
+type = ChangeState
+value = 750
+
+triggerall = 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(18)=0   ;cooldown
+
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = power >= 1000
+triggerall = var(17)=0            ; ||    random < 2      ;非特殊时长
+triggerall = (p2bodydist X = [-3,95]) || random > 975 -25*(var(46) > 60)-55*(var(46) > 120)-55*(enemy,numproj) -55*(life < lifemax*0.75 ) ||  var(46) > 180
+triggerall = life < lifemax*0.95   ||    random> 975  -25*(var(46) > 60)-55*(var(46) > 120)-55*(enemy,numproj) -55*(life < lifemax*0.75 ) ||  var(46) > 180     ;v46与防御的总时间有关
+triggerall = EnemyNear(var(55)),time - EnemyNear(var(55)),animtime >  40   ||   random > 975  -25*(var(46) > 120)-25*(enemy,numproj) || life < (0.25+0.2*(power>3000))*lifemax
+triggerall = p2bodydist Y > -50 ; &&  p2bodydist X < 135
+Triggerall = EnemyNear,ctrl = 0
+triggerall = statetype != A                   ;ground
+triggerall = ((stateno = 150   || stateno = 152  ) && (time = [1,15+2*fvar(22)] )) || ((stateno = 151   || stateno = 153  )   &&   (time = [1,5+1*fvar(22)] ))
+;triggerall = (stateno = [150,153]) &&   (time > 1)
+
+Trigger1 = var(46) > 6
+Trigger1 = (var(46) > 90 -10*fvar(22) -25*(life < 0.85*lifemax)-25*(life < 0.5*lifemax)) || (power >=3500  && (life < 0.35*lifemax))    ;计时器
+trigger1 =  EnemyNear(var(55)),statetype != A
+trigger1 =   EnemyNear(var(55)),animtime< -35|| EnemyNear(var(55)),animtime< -5  && random < 333    ||   var(46) > 180
+
+
+;trigger2 =  EnemyNear,statetype != A
+trigger2 =  EnemyNear(var(55)),time -EnemyNear(var(55)),animtime> 40 && EnemyNear(var(55)),animtime= [-50,-35]; -35 or -31       对方 长时间攻击 的收招时间
+
+Trigger3 = var(46) > 6
+Trigger3 = (var(46) > 90 -10*fvar(22) -25*(life < 0.85*lifemax)-25*(life < 0.5*lifemax)) || (power >=3500 && (life < 0.35*lifemax))     ;计时器
+trigger3 =  EnemyNear(var(55)),statetype = A
+trigger3 =  EnemyNear(var(55)),Vel Y > 0
+
+trigger4 = power >= 2000
+trigger4 = random > 985 - 10*(fvar(22)>=3) - 10*(fvar(22)>=5)- 10*(power >=3500)- 10*(power >=5000) -900*(life < 0.02*lifemax)       ;防止无限
+;trigger4 = life < 0.85*lifemax
+
+trigger5 = enemy,numproj
+trigger5 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 100
+
+
+
+
+;---------------------------------------------------------------------------
+;(起き攻め)
+;---------------------------------------------------------------------------
+
+
+
+;前冲
+[State -3, dash]
+type = ChangeState
+value = 100
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2 && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (fvar(19)>0   &&    helper(32000),var(10) < 25-10 )  ||   helper(32000),var(10)=0    ;cooldown 或者 对方挨打  但也要考虑有人会卡住
+triggerall = !enemy,numproj  || (EnemyNear(var(55)),stateno = [3221,3224]) || ( ((numhelper(2350)>0 && helper(2350),time < 95 )||(numhelper(2150)>0 && helper(2150),time <115 )) && fvar(19)>0)
+triggerall =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 0
+triggerall =  random<999-999* ( stateno = 52 && fvar(19)>0 && (EnemyNear(var(55)),pos x - pos x)*facing <40  )
+
+;triggerall =  random<999-999* ( EnemyNear(var(55)),stateno = helper(33000),var(11)  ||   EnemyNear(var(55)),stateno = helper(33000),var(12) ||  EnemyNear(var(55)),stateno = helper(33000),var(13))
+;triggerall =  random<999-999* ( EnemyNear(var(55)),stateno = helper(33000),var(21)  ||   EnemyNear(var(55)),stateno = helper(33000),var(22) ||  EnemyNear(var(55)),stateno = helper(33000),var(23))
+;triggerall =  random<999-999* ( EnemyNear(var(55)),stateno = helper(33000),var(24)  ||   EnemyNear(var(55)),stateno = helper(33000),var(25) ||  EnemyNear(var(55)),stateno = helper(33000),var(26))
+;triggerall = EnemyNear(var(55)),stateno != 15210    ;并非追受身演出
+triggerall = (EnemyNear(var(55)),pos x - pos x)*facing >0
+triggerall = stateno != 52  ||  (  stateno = 52  && time > 12 - 8*(fvar(19)>0)    )
+triggerall = stateno != 100 ;&& stateno != 21 || (stateno = 21 &&  P2Movetype = H); && stateno != 10      ;21是AI行走  10是下蹲开始
+triggerall = frontedgedist > 50
+triggerall = random < 998-888*(EnemyNear(var(55)),stateno>= 200&&fvar(19)= 0&&(EnemyNear(var(55)),time-EnemyNear(var(55)),animtime > 100+20*(var(49)>0)+20*(EnemyNear(var(55)),movetype = A)))
+Triggerall = var(17)=0   ;非特殊时长
+;triggerall = random < 950 - 700*(inguarddist)
+
+trigger1   = fvar(19) = 0                             ;立回
+trigger1   = Ctrl || (stateno = 21 && time > 2) ;|| (stateno = 120) &&  Random > 920
+;trigger1   =  P2Movetype = H || enemynear,facing = facing
+;trigger3   = EnemyNear,Ctrl = 0
+trigger1   = random < 888 - 888*(inguarddist) ; -900* (p2bodydist X >= 250 )
+trigger1   = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) >100 ; || ( EnemyNear(var(55)),facing = facing && p2dist x > 0)
+
+
+trigger2   = Ctrl || (stateno = 21 && time >2 + 4*( (EnemyNear(var(55)),pos x - pos x)*facing  < 50)   )          ;连段
+trigger2   = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+;trigger2   = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) > 35
+trigger2   =  (  (EnemyNear(var(55)),pos x - pos x)*facing  )     >  15; 15
+trigger2 =  !inguarddist      ||      (numhelper(2350)> 0  || numhelper(2150)> 0 ) ; ----------- ----折纸存在 未cooldown
+
+trigger3   = Ctrl || (stateno = 21 && time >2 + 4*( (EnemyNear(var(55)),pos x - pos x)*facing  < 50)    )          ;连段
+trigger3   = fvar(19) = 2
+trigger3 =    (  (EnemyNear(var(55)),pos x - pos x)*facing  )     > 200
+trigger3 =  !inguarddist
+
+trigger4 = EnemyNear(var(55)),stateno = 3222
+trigger4 = EnemyNear(var(55)),movetype = H
+trigger4 = (EnemyNear(var(55)),pos x - pos x)*facing  > 15
+trigger4 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)||(stateno = [120,149])
+;---------------------------------------------------------------------------
+;      立回   +      连段
+;---------------------------------------------------------------------------
+
+
+
+; 连段
+;1010
+[State -3, 220]
+type = ChangeState
+value = 1010
+triggerall = var(59) >0
+triggerall = fvar(19) > 0 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L   ; ||    stateno = 2600 && animtime >= -1
+TriggerAll =  (EnemyNear(var(55)),pos x - pos x)*facing  > 0
+
+Trigger1 = fvar(19) = 1
+Trigger1 = var(47) <  -400       +200 -400*(helper(32000),var(22)>0) ;补正      ;连段时长
+Trigger1 = movecontact                       ;流程
+Trigger1 = stateno = 220
+;Trigger1 = EnemyNear,Stateno = [120,159]
+
+Trigger2 = fvar(19) = 1
+Trigger2 = var(47) >  -400       +200 -400*(helper(32000),var(22)>0) ;补正      ;连段时长
+Trigger2 = moveguarded                     ;故意失误
+Trigger2 = stateno = 220
+Trigger2 =  random > 999 - (  20 + 20*(7-fvar(22))  )
+Trigger2 = fvar(22) <= 3
+
+Trigger3 = fvar(19) = 1
+Trigger3 = stateno = 1210 && animelemtime (11) >= 0 && fvar(11) = 2
+Trigger3 = random > 666 ;888
+
+Trigger4 = fvar(19) = 1
+Trigger4 = stateno = 220                 ;220转换1010    变招
+Trigger4 = prevstateno != 200  &&  prevstateno != 400  && prevstateno != 210 &&  prevstateno != 410
+Trigger4 = time = 1
+Trigger4 = EnemyNear(var(55)),stateno=[120,159]
+Trigger4 = random > 666 +66*(life < 0.85*lifemax) +111*(life < 0.5*lifemax)+111*(life < 0.35*lifemax)  +999*(helper(32000),var(14) > 0)
+
+trigger5 = fvar(19) >0 ;= 2
+trigger5 = helper(32000),var(6)=[1,2200]   ;  当判断为 对方脱离时
+trigger5 = stateno = 806
+trigger5 = animtime >= -1
+
+trigger6 = fvar(19) > 0    ||  EnemyNear(var(55)),movetype = H
+trigger6 = stateno = 2600
+trigger6 = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 115
+trigger6 = animtime >= -1  ;-1
+
+trigger7 = 0
+trigger7 = fvar(19) > 0
+trigger7 = numhelper(2650)> 0
+trigger7 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)    ;失误之后
+trigger7 = EnemyNear(var(55)),stateno=3261 || EnemyNear(var(55)),stateno=3262  ;EnemyNear(var(55)),stateno=3221 ||
+trigger7 = EnemyNear(var(55)),movetype = H
+trigger7 = EnemyNear(var(55)),time >1
+trigger7 = EnemyNear(var(55)),pos Y > -75  && EnemyNear(var(55)),vel Y > 0      ||  EnemyNear(var(55)),pos Y > -65
+trigger7 = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 115
+
+Trigger8 = fvar(19) = 1
+Trigger8 = power >= 3000   ;给予变化
+Trigger8 = stateno = 220  && movehit
+Trigger8 = P2BodyDist Y < - 65
+Trigger8 =  random > 999 - (0.1+0.3*(var(47)>-360)+0.3*(life<lifemax*0.65)+0.3*(life<lifemax*0.45))*(950 + 50*fvar(22) + 50*(life<lifemax*0.35)+ 50*(EnemyNear,life<EnemyNear,lifemax*0.35) )
+
+
+
+;站立C                       立回        ;补充被挡身
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 105
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = fvar(19) = 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+
+Trigger1 = 0
+Trigger1 = random < 55
+Trigger1 = P2BodyDist X - 5*(EnemyNear,Vel x) = [-5,60]          ;第18帧有判定
+Trigger1 = !InGuardDist
+Trigger1 = EnemyNear,StateType != A
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+
+Trigger2 = 1
+Trigger2 = stateno = 200 || stateno = 400 || stateno = 800  &&  EnemyNear(var(55)),facing =  facing
+Trigger2 = movereversed
+Trigger2 = animtime > -4   - fvar(22)
+Trigger2 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 55
+
+
+;站立C                       连段        用大于
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 230
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll =   (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  < 66
+
+Trigger1 = random > 777 - 333*(EnemyNear,Stateno = [120,159])   -111*(life > 0.5*lifemax)  -222*( EnemyNear,StateType != A && (EnemyNear,Stateno != [120,159]))-222*( EnemyNear,StateType != A && var(46)>-120 && (EnemyNear,Stateno != [120,159]) )
+Trigger1 = movecontact                       ;流程
+Trigger1 = stateno = 220  || stateno = 420   &&   EnemyNear(var(55)),backedgedist < 25
+
+Trigger2 = random > 666    -111*(life > 0.5*lifemax)
+Trigger2 = EnemyNear(var(55)), StateType = A
+Trigger2 = movehit                     ;防住
+Trigger2 = stateno = 220 ;|| stateno = 410
+
+Trigger3 = random >666    -111*(life > 0.5*lifemax)
+Trigger3 = EnemyNear(var(55)), StateType != A
+Trigger3 = moveguarded                    ;防住
+Trigger3 = stateno = 220 ;|| stateno = 410
+
+Trigger4 = EnemyNear(var(55)), StateType = A
+Trigger4 = movehit                     ;防住
+Trigger4 = stateno = 420 ;|| stateno = 410
+Trigger4 = EnemyNear,pos Y > -35
+
+
+;站立 下C                    连段
+[State -3, 220]
+type = ChangeState
+value = 420
+triggerall = var(59) >0
+triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+
+;Trigger1 = random < 750
+Trigger1 = movehit                    ;流程
+Trigger1 = stateno = 220
+;Trigger1 = EnemyNear,Stateno = [120,159]
+
+Trigger2 = moveguarded
+Trigger2 = stateno = 220
+Trigger2 = EnemyNear,StateType = A
+
+
+;站立 后B                     连段
+[State -3, 220]
+type = ChangeState
+value = 220
+triggerall = var(59) >0
+triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = random < 999 -999*(EnemyNear,movetype = I && EnemyNear,stateno >=200 && (EnemyNear,vel x !=[-4,4]) && EnemyNear,animtime  < -23 )
+
+;Trigger1= P2bodyDist Y  + 5*( EnemyNear,vel y) *( EnemyNear,vel y > 0) > -70
+Trigger1 = movecontact  ; ||   fvar(11) > 0    ;(包括弹幕)             ;流程
+Trigger1 = stateno = 210  || stateno = 410  ; &&   EnemyNear(var(55)),backedgedist < 25
+;Trigger1 = EnemyNear,Stateno = [120,159]
+
+Trigger2 = life < lifemax*0.5  ||  fvar(22)>=3
+Trigger2 = stateno = 1230
+Trigger2 = moveguarded      &&  animelemtime(16) > 2                ;流程
+
+trigger3 = random < 999- 999*(numhelper(2003)>0 && helper(2350),time < 20+20 )     ;防止捞月亮
+Trigger3 = random < 55+(155*fvar(22)+ 55)*(numhelper(8102)>0) + 111*(EnemyNear,statetype = C)      ; 有黑暗球 则提高
+Trigger3 = EnemyNear(var(55)),stateno=[120,159]
+Trigger3 = P2BodyDist X - 5*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [25,85]
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+
+;------------------------------------------------------
+;站立B                                   立回
+[State -3, 210]
+type = ChangeState
+value = 210
+;triggerall = 0
+triggerall = var(59) >= 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+triggerall = random < 999- 999*(numhelper(2003)>0 && helper(2350),time < 20+20 )
+TriggerAll = random < 999 -999*(EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )
+TriggerAll = random < 999 -999*(EnemyNear,movetype = I && EnemyNear,stateno >=200 && (EnemyNear,vel x !=[-4,4]) && EnemyNear,animtime  < -18 )
+TriggerAll = EnemyNear,StateType != L
+triggerall = var(17)=0   ;非特殊时长
+triggerAll = fvar(19) = 0
+TriggerAll = P2BodyDist X - 7*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [15,65]          ;第12帧有判定
+TriggerAll = P2BodyDist Y = [-65,10]
+Triggerall = random % ( 2 + 1*(life < 0.85*lifemax)  + 1*(life < 0.55*lifemax) + 1*(life < 0.35*lifemax)     )   =0
+Triggerall = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)||(stateno = [120,149])
+
+Trigger1 =  0
+Trigger1 = EnemyNear, vel y >= 0
+Trigger1 = (EnemyNear,MoveType = A && EnemyNear,time<3 && EnemyNear,animtime>-19)||!InGuardDist
+Trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger1 = Random <= 100 + 25*fvar(22)
+
+
+Trigger2 = EnemyNear,facing = facing  || EnemyNear,time > 35  && random < 55  + 222*(fvar(18)=2)     ;抓落地
+Trigger2 = EnemyNear,StateType = A
+Trigger2 = EnemyNear,MoveType != H
+Trigger2 = EnemyNear,vel Y > 0.5
+Trigger2 = P2BodyDist X + 6*(EnemyNear,facing = facing)*(EnemyNear,Vel x) - 6*(EnemyNear,facing != facing)*(EnemyNear,Vel x)= [15,45]          ;第11帧有判定  ,因为对方是同方向，所以用+号
+Trigger2 = P2BodyDist Y = [-65-(20*( EnemyNear,vel Y >= 2.5)),-35] ;[-50,10]
+Trigger2 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+Trigger2 = Random < 222 + 222*(fvar(18)=2)
+Trigger2 =  !Enemy,numproj
+trigger2 = fvar(18)= 2    ;中等机会
+
+
+;---------------------------------------------------------------------------
+; 连段
+;站立B
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 210
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+
+;TriggerAll = P2BodyDist X - 8*(EnemyNear,Vel x)*(EnemyNear,ctrl = 0) = [15,65]          ;第12帧有判定
+;TriggerAll = P2BodyDist Y = [-85,10]
+
+Trigger1 = movecontact
+Trigger1 = stateno = 200   || stateno = 400  || (stateno = 201 && movehit && fvar(19) = 1)
+;Trigger1 = EnemyNear,MoveType = H
+;Trigger1 = random < 333 ;+ 100*(life > 0.85*lifemax)
+
+Trigger2 = moveguarded
+Trigger2 = random <  666 ; - 50*fvar(22)
+Trigger2 = stateno = 200|| stateno = 400
+
+;trigger3 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+trigger3 = random < 999- 999*(numhelper(2003)>0 && helper(2350),time < 20+20 )                     ;防止去捞月亮
+Trigger3 = P2BodyDist Y + 9*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y > 0) = [-75-(5*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y > 0)),-25]      ; -10
+;Trigger3 = P2BodyDist X - 7*(EnemyNear,Vel x)*(EnemyNear,Vel x>0)*(1-2*(EnemyNear,facing =facing)) = [-3,50]   ;考虑到方向的 距离双保险
+Trigger3 =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 50 +5
+Trigger3 =     (  (enemynear,pos x - pos x)*facing  )     > 0
+Trigger3 = EnemyNear,StateType = A
+Trigger3 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100)
+trigger3 = helper(32000),var(17)=0   ;cooldown  -----防止  790之后 立刻连招容易失误
+
+
+;集气                 立回
+[State -3, 39]
+type = ChangeState
+value = 1200
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) >= 1
+triggerall = power < 5000
+triggerall = var(17) = 0        ;  非长时
+triggerall = fvar(16) = 0       ;  非特例
+triggerall = helper(32000),var(11)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (EnemyNear,statetype != L)
+triggerAll = fvar(19) = 0
+triggerAll = EnemyNear(var(55)),facing != facing
+triggerAll = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [85,125]
+triggerall =  EnemyNear,pos Y < -75  || EnemyNear,Vel Y < 0.5 ;  ||  StateNo = 806
+
+Trigger1 = EnemyNear(var(55)),stateno  !=[120,159]
+trigger1 = random < 5+ 111*(!Inguarddist) + 55*( EnemyNear,stateno < 200)
+trigger1 =  Ctrl ||(stateno = [10,12])||(stateno = 21)  ||(stateno = 100)
+trigger1 = numhelper(8102)=0    ;没有黑暗球
+
+
+;集气                 连段
+[State -3, 39]
+type = ChangeState
+value = 1200
+triggerall = var(59) >= 1
+;triggerall = power < 5000
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear,pos Y < -75  || EnemyNear,Vel Y < 0.5 ||   EnemyNear,statetype != A
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+
+trigger1 = var(47) < -250      - 20*fvar(22)    +50*(life < 0.85*lifemax)               ;连段时长
+trigger1 = var(47) > -320      - 20*fvar(22)    +50*(life < 0.85*lifemax)
+trigger1 = random < 11 + 333*  ( EnemyNear(var(55)),pos Y < -75 && EnemyNear(var(55)),backedgedist < 25) + 11*(7-fvar(22)) -55*(var(47)>-250)
+trigger1 = StateNo = 420  && movehit
+trigger1 = EnemyNear,MoveType = H
+
+
+trigger2 = random < 11 + 333*  ( EnemyNear(var(55)),backedgedist < 25) + 11*(7-fvar(22)) -55*(var(47)>-250) + 999*(EnemyNear(var(55)),statetype !=A)
+trigger2 = StateNo = 230 && animelemtime(7) > 0   &&    fvar(11) >0    ;
+;Trigger2 = EnemyNear,MoveType = H ;&& EnemyNear,StateNo != [120,159]     ;成功击中
+
+
+
+;1000                连段
+[State -3, 220]
+type = ChangeState
+value = 1000
+triggerall = var(59) >0
+triggerall = fvar(19) = 1 ||    ( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = EnemyNear,StateType != C
+TriggerALL = fvar(19)= 1
+TriggerALL = EnemyNear(var(55)),backedgedist < 25
+TriggerAll =   (  (enemynear,pos x - pos x)*facing  )     > 0
+
+Trigger1 = var(47) < -400        - 20*fvar(22)   ;连段时长
+Trigger1 = movehit                      ;流程
+Trigger1 = stateno = 220  || stateno = 420
+Trigger1 = random > 666 - 155*(life > 0.85*lifemax) +55*(life < 0.85*lifemax) +111*(life < 0.55*lifemax)   +22*fvar(22)
+
+trigger2 = StateNo = 230 && animelemtime(7) > 0  &&  fvar(11) >0  || stateno = 220  && movecontact  ||stateno = 1210 && animelemtime (11) >= 0 &&fvar(11) >0
+trigger2 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )   || movecontact  || fvar(11) >0   ; fvar(11) 攻击是否接触
+Trigger2 = random > 666 - 111*(life > 0.85*lifemax)  +55*(life < 0.85*lifemax) +111*(life < 0.55*lifemax)  +22*fvar(22)
+
+
+
+
+ ;  立回
+ ;小跳 前跳
+[State -3, 39]
+type = ChangeState
+value = 39
+triggerall = var(59) >= 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 135
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall =  EnemyNear,pos Y < -75 || EnemyNear,Vel Y < 0.5
+triggerAll = fvar(19) =0
+
+trigger1 = random % (1+ ceil(fvar(22))  +1*(life < 0.85*lifemax) +1*(life < 0.5*lifemax)+1*(life < 0.35*lifemax) ) = 0
+trigger1 = (EnemyNear,statetype != L)
+trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100);||(stateno = [120,149])&& random < 55
+Trigger1 =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 95
+trigger1 = !inguarddist
+trigger1 = random < 200 - 40*fvar(22) + 25*(life>0.85*lifemax)
+
+trigger2 = 0
+trigger2 = stateno = 21
+trigger2 = !inguarddist
+Trigger2 =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[45,85]
+trigger2 = random <   (0.5 + 0.5*(life>0.5*lifemax) ) * (200 - 40*fvar(22)  + 50*(life>0.95*lifemax) + 50*(life>0.85*lifemax) )
+
+
+;连段   补充
+[State -3, 39]
+type = ChangeState
+value = 39
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+;triggerall =  EnemyNear,movetype = H
+
+trigger1 = fvar(19)=2
+trigger1 =  EnemyNear,stateno = 3807
+trigger1 = EnemyNear,facing != facing  ; p2dist x  > 50      &&
+trigger1 = StateNo = 806    ||  StateNo = 1230                    ; 投技806 之后 的跳
+trigger1 = animtime >= -1
+
+trigger2 =    EnemyNear,statetype != A       ; 105后 650 之后 的跳
+trigger2 = StateNo = 100
+trigger2 = helper(32000),var(45)> 0   ;存在                  ;存在地波
+trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [65,85+25]
+trigger2 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+
+trigger3 =  0
+trigger3 =  EnemyNear,stateno = 3807
+trigger3 =  EnemyNear,facing = facing  ; p2dist x  > 50      &&
+trigger3 = StateNo = 1230                   ; 1230 之后 的跳
+trigger3 = animtime >= -1
+trigger3 = fvar(19)=2
+
+trigger4 = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+trigger4 =  random % (2+1*(life<0.75*lifemax)+1*(life<0.55*lifemax)+1*(life<0.35*lifemax)+99*(fvar(22)>=5 && life<0.85*lifemax)  ) = 0   ||   (life>0.9*lifemax)
+trigger4 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 125
+;trigger4 =  EnemyNear,movetype = H
+trigger4 =  EnemyNear,backedgedist < 25
+trigger4 = fvar(19)=2                          ;板边追加逆向620用
+trigger4 =  EnemyNear,stateno = 3263  ||   EnemyNear,stateno = 3265 && EnemyNear,time> 5  ||   EnemyNear,stateno = 3265 && EnemyNear,time> 5
+trigger4 =  Ctrl ||(stateno = [10,12])||(stateno = 21)
+trigger4 = random > 999-(666  +255*(life>0.9*lifemax)     -155*(life<0.75*lifemax) -155*(life<0.55*lifemax) -155*(life<0.35*lifemax)  )
+
+trigger5 = 0
+trigger5 = stateno = 100 && time > 2
+trigger5 = numhelper(2350)>0          ;存在突进折纸
+trigger5 = fvar(19)=1
+trigger5 =   (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[105,135]
+
+;连段
+;小跳 前跳
+[State -3, 39]
+type = ChangeState
+value = 39
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear,pos Y < -75  || EnemyNear,Vel Y < 0.5 ;  ||  StateNo = 806
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+
+trigger1 = StateNo = 420  && movecontact
+
+trigger2 = StateNo = 230 && animelemtime(7) > 0   &&    fvar(11) =1    ;
+trigger2 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+trigger2 = EnemyNear,statetype = A
+
+trigger3 = 0                          ;风险  对方有可能是 矮子
+trigger3 = StateNo = 230 && animelemtime(7) > 0  &&  fvar(11) = 1
+trigger3 = fvar(19) = 1
+trigger3 = EnemyNear,statetype = S
+trigger3 =  EnemyNear,backedgedist < 25
+trigger3 = random < 222
+
+;---------------------------------------------------------------------------
+;(レバー行動?その他)
+;---------------------------------------------------------------------------
+;步行
+[State -3, Walk]
+type = ChangeState
+value = 21
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = RoundState = 2 && RoundState != 1
+triggerall = statetype != A
+triggerall = fvar(18) = 0 ;非机会
+triggerall =(  (EnemyNear(var(55)),pos x - pos x)*facing  )    > 0    ;正向
+triggerall = !InGuardDist
+Triggerall = fvar(19)= 0 || EnemyNear(var(55)),movetype != H
+Triggerall = Ctrl ||(stateno = [10,12])
+Triggerall = stateno != 100
+Triggerall = stateno != [10,12]
+Triggerall = stateno != 21
+Triggerall = prevstateno != 21
+Triggerall = stateno != [120,159]
+Triggerall = prevstateno != [120,159]
+;triggerall = random% (7+6*(life<0.5*lifemax))=0
+
+trigger1   = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) >= 130 && EnemyNear(var(55)),movetype != A
+trigger1   = EnemyNear(var(55)),movetype = I && EnemyNear(var(55)),statetype != A && (Random <= (7-fvar(22))*20)
+
+trigger2   = ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) <= 50 && enemynear,movetype != A
+trigger2   = ((EnemyNear(var(55)),movetype = I)||(EnemyNear(var(55)),statetype = L)||(EnemyNear(var(55)),StateNo = [120,159])) && (Random <= 333)
+
+trigger3 =  random% (4+4*(life<0.5*lifemax))=0
+
+
+
+
+
+;---------------------------------------------------------------------------
+;空中 技能
+;---------------------------------------------------------------------------
+
+;空中双跳   连击用
+ ;===================================================
+
+;小跳 前跳   连击用                 连段
+[State -3, 45]
+type = ChangeState
+value = 45
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype = A
+triggerall = EnemyNear,statetype = A
+triggerall =  var(35) = 0
+triggerall = var(47) > - 450   ; - 20*fvar(22)   ;连段时长
+;triggerall =  EnemyNear,pos Y < -75  || EnemyNear,Vel Y < 0.5
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+triggerAll = p2bodydist Y =[ -55 -5 ,15 + 15*(fvar(19)=1 && EnemyNear,statetype = A)   +5 ] ;45
+triggerAll =  (  (enemynear,pos x - pos x)*facing  )     > 0
+;triggerall = EnemyNear,pos Y > -55
+
+trigger1 = StateNo = 610  && movecontact
+trigger1 = EnemyNear,MoveType = H
+
+
+trigger2 =  StateNo = 620  && movecontact
+Trigger2 = EnemyNear,MoveType = H ;&& EnemyNear,StateNo != [120,159]     ;成功击中
+
+
+;空中 115        综合
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 115
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+TriggerAll = EnemyNear,StateType != L
+triggerall   = P2BodyDist Y  = [-88,111]
+triggerall   = var(36) = 0    ;必须有冲刺 次数
+
+trigger1 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+trigger1   =  stateno = 610
+trigger1   =  movehit
+trigger1   =  Vel X > 0
+trigger1   =  (  (enemynear,pos x - pos x)*facing  )    < -5
+
+trigger2 = fvar(19) = 0
+trigger2  = stateno = 1000 && movecontact   && animelemtime(9) > 0
+
+trigger3 = fvar(19) = 0
+trigger3 = stateno = 50
+trigger3 = prevstateno = 39
+trigger3 = time > 24   -  2*(  (enemynear,pos x - pos x)*facing  > 75 ) - 2*(  (enemynear,pos x - pos x)*facing  > 100 )  - 2*(  (enemynear,pos x - pos x)*facing  > 175)
+trigger3 = random < 333+ 55*fvar(22)
+
+trigger4   = random > 999- (55 + 111* fvar(22))
+trigger4   = stateno = 600  ||   stateno = 610  || stateno = 620
+trigger4   =  movehit
+trigger4   = fvar(19) = 0
+trigger4   = EnemyNear(var(55)),movetype != H
+
+trigger5   = fvar(22) = 1   ;【手加减】
+trigger5   = random <   var(57) * ( var(57) *0.6 )    ;【手加减】
+trigger5   =  stateno = 610 || stateno = 620
+trigger5   = movehit    ||  movecontact  && random < 666
+trigger5   = (life/lifemax )  >  (enemynear,life/enemynear,lifemax)
+
+;空中 110          补充          e = 620        (对倒地逆向)
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 110     +510*(stateno = 110 &&  time > 9)
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+;TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 95
+;TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall   = P2BodyDist Y  = [-45-25*(stateno = 1000),145]
+
+trigger1  = fvar(19) = 2
+trigger1   = var(36) = 0    ;必须有冲刺 次数
+trigger1 =  EnemyNear,stateno = 3263
+trigger1 = stateno = 50  && vel x > 0 &&  time > 12
+;trigger1 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 75     ; >= -1
+;trigger1 =  EnemyNear,backedgedist < 25
+
+
+trigger2 =  EnemyNear,prevstateno = 3263
+trigger2 =  EnemyNear,stateno = 5120
+trigger2 =  EnemyNear,animtime > -13    +2 ; ||   EnemyNear,vel x != 0
+trigger2 = stateno = 110  && vel x > 0 &&  time > 9
+;trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 75     ; >= -1
+;trigger2 =  EnemyNear,backedgedist < 25
+
+trigger3 = 1                                        ;时间超长 却什么都不做
+trigger3 = frontedgedist < 25
+trigger3 = stateno = 110  && vel x > 0 &&  time > 9+18      +6   ; + 6
+;trigger3 = EnemyNear,StateType = L
+;trigger3 =  EnemyNear,stateno != 5120 ||    EnemyNear,stateno = 5120  &&  EnemyNear,vel x != [-3,3]
+
+trigger4 = fvar(19) = 1
+trigger4  = stateno = 1000 && movecontact   && animelemtime(10) > 0
+trigger4  = (EnemyNear(var(55)),pos x - pos x)*facing  > 5
+trigger4  =  EnemyNear(var(55)),pos Y > -125
+
+;空中 110        连段
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 110
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 95
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall   = P2BodyDist Y  = [-45,95]
+triggerall   = EnemyNear,pos Y > - 85   ;- 95
+triggerall   = var(36) = 0                          ;必须有冲刺 次数
+
+trigger1   =  stateno = 620
+trigger1   =  movecontact
+trigger1   =  Vel X > 0
+trigger1   = EnemyNear,MoveType = H
+trigger1   = EnemyNear,StateType = A   ;||  (EnemyNear,stateno = [120,159])
+
+trigger2   = var(47) < - 400   - 20*fvar(22)   ;连段时长    ||  animelemtime(8)> 0     ;在保护之际 就不要双跳了      或者错过了时间
+trigger2   =  stateno = 610
+trigger2   =  movecontact
+trigger2  =  Vel X > 0
+trigger2   = EnemyNear,MoveType = H
+trigger2   = EnemyNear,StateType = A
+
+trigger3   = random < 333
+trigger3   =  stateno = 610 || stateno = 620
+trigger3   =  moveguarded
+trigger3   =  Vel X > 0
+trigger3   = EnemyNear,MoveType = H
+trigger3   = EnemyNear,stateno = [120,159]     ;对方防御
+
+trigger4   = pos Y < -45
+trigger4   =  stateno = 650  && time > 0  && ctrl
+trigger4   = EnemyNear,MoveType = H
+trigger4   =  EnemyNear,StateType != A
+
+
+;立回
+;空中 A         ; 随机出 骗技能       e = 610
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 600 +10*(random % 3 = 0)
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = random < 999 -999*(EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 0
+;TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 75
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+;triggerall    = P2BodyDist Y + 3*(EnemyNear,vel Y)*(EnemyNear,vel Y>0)  = [-25,88]
+
+trigger1   = stateno = 106 && time = 5 -1              ; 随机出脚 骗技能
+trigger1   = (numhelper(8102)=0)                     ;无 黑暗球
+trigger1   = fvar(18) = 0                             ;非机会
+trigger1   =  EnemyNear(var(55)),vel x = [-5,5]
+trigger1   =  EnemyNear(var(55)),facing != facing
+trigger1   = !inguarddist  &&  !enemy,numproj                   || (helper(32000),var(49)> 0)
+trigger1   = life < 0.95*lifemax   &&    life > 0.65*lifemax    || (helper(32000),var(49)> 0)      ;高血量   浪一下
+trigger1   = random < 25 + 25*(p2dist x > 150) + 10*fvar(22) +55*(enemynear,StateType = L)  +777*(helper(32000),var(49)> 0)  ;地波被破
+Trigger1 =    ( (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [80,140]  )|| (helper(32000),var(49)> 0)
+
+
+; 连段
+;空中 A
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 600
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 55 -15 -35*(helper(32000),var(45)> 0 && EnemyNear(var(55)),statetype != A)
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall    = P2BodyDist Y + 3*(EnemyNear,vel Y)*(EnemyNear,vel Y>0)  = [-25-5 -20*(stateno = 50 && prevstateno = 45),88]   ; -25 -5
+
+trigger1   = 0;1
+trigger1   = stateno = 50 && time > (4-1)  && var(36)=0
+trigger1   = Vel X > 0
+trigger1   = EnemyNear,StateType = S  ; ||   ( EnemyNear,StateType = C &&  (numexplod(8657) >0  )); ||   ( EnemyNear,StateType = C && vel Y > 0)  ;
+trigger1   = EnemyNear,MoveType = H
+trigger1   = EnemyNear(var(55)),stateno !=[120,159]    ;防止矮子 蹲起
+
+trigger2   =  stateno = 50  && time > (4-1)  && var(36)=0 ;||  stateno = 110   && time > 12
+trigger2   =   Vel X > 0
+trigger2   = EnemyNear,MoveType = H
+trigger2   = EnemyNear,StateType = A
+
+
+;空中 C                立回
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 620
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = random < 999 -999*(EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 0
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 8
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > -88
+;TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall    = P2BodyDist Y + 8*(EnemyNear,vel Y)*(EnemyNear,vel Y>0)  = [-77,99+99*(frontedgedist < 25)]
+
+Trigger1 = EnemyNear,StateType != L
+trigger1   = stateno = 50 ; && time > 4  && var(36)=0
+trigger1   = time > 4
+trigger1   = (var(35) =0  && var(36) = 0 )  ; ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger1   =   Vel X < 0
+;trigger1   = EnemyNear,StateType != A                           ;对 矮子
+
+Trigger2 = EnemyNear,StateType != L
+trigger2   = stateno = 110 ; && time > 4  && var(36)=0
+trigger2   = time > 12
+trigger2   =   Vel X > 0
+
+trigger3   = stateno = 110 ; && time > 4  && var(36)=0
+trigger3   = time > 12     +20
+trigger3   =   Vel X > 0
+trigger3   = frontedgedist < 25
+
+
+trigger4   = stateno = 50
+trigger4   = time > 4
+trigger4   =   Vel X > 0
+trigger4   =   Vel Y > 0.5
+trigger4   = frontedgedist < 25
+trigger4   =(  (enemynear,pos x - pos x)*facing  )     < 0
+
+;连段
+;空中 C
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 620
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+TriggerAll = EnemyNear(var(55)),StateType != L
+TriggerAll =     (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) < 88  -44*(helper(32000),var(45)> 0  )
+TriggerAll =     (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) > -88
+;TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall    = P2BodyDist Y + 8*(EnemyNear(var(55)),vel Y)*(EnemyNear(var(55)),vel Y>0)  = [-70+ 7,111]    ;[-77,88]  -66
+
+trigger1   = stateno = 600
+trigger1   = (var(35) >0  && var(36) = 0 )  ; ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger1   = movecontact
+trigger1   = Vel X > 0
+trigger1   = EnemyNear(var(55)),MoveType = H
+trigger1   = EnemyNear(var(55)),StateType = A
+
+trigger2   = stateno = 50 ; && time > 4  && var(36)=0
+trigger2   = time > 4
+trigger2   = (var(35) =0  && var(36) = 0 )   ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger2   =   Vel X > 0
+trigger2   = EnemyNear(var(55)),MoveType = H
+trigger2   = EnemyNear(var(55)),StateType != A                           ;对 矮子
+
+trigger3   = stateno = 600
+trigger3   = (var(35) =0  && var(36) = 0 )  &&  var(47) < -400  - 20*fvar(22)   ;连段时长; ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger3   = movecontact
+trigger3   = Vel X > 0
+trigger3   = EnemyNear(var(55)),MoveType = H
+trigger3   = EnemyNear(var(55)),StateType = A
+
+trigger4   = stateno = 110  && time > 6 +1   ; 最小是6     +1看起来动力学正常
+;trigger4   =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 25
+trigger4   =   Vel X > 0
+trigger4   =  EnemyNear(var(55)),MoveType = H
+trigger4   =   (EnemyNear(var(55)),stateno = [120,159])   ||    EnemyNear(var(55)),StateType != A
+
+
+
+;空中 B       立回
+[State -3, 610]
+type = ChangeState
+value = 610
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = random < 999 -999*(EnemyNear,movetype = H && fvar(19)=0 && EnemyNear,stateno !=[120,159] )
+TriggerAll = StateType = A
+triggerall =  fvar(19) = 0     ||     (EnemyNear,stateno = 3807 && EnemyNear,MoveType = H)
+TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 66 + 5*(enemynear,vel x)*(enemynear,vel x>0) + 10*( EnemyNear,stateno = 3807 )
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall   = P2BodyDist Y + 7*(EnemyNear,vel Y)*(EnemyNear,vel Y>0)  = [-66 - 10*( EnemyNear,stateno = 3807 )  + 0  ,77]
+triggerall  = P2BodyDist Y > -55
+
+trigger1  = stateno = 50  && time > 4 &&    Vel X > 0              ;立回
+
+trigger2  = stateno = 110  && time > 12 &&    Vel X > 0
+
+
+
+;空中 B             连段
+[State -3, Jump Light Punch]
+type = ChangeState
+value = 610
+TriggerAll = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType = A
+triggerAll = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+TriggerAll = EnemyNear,StateType != L
+TriggerAll =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) <66+ 33*(helper(32000),var(45)> 0   )
+TriggerAll =     (  (enemynear,pos x - pos x)*facing  )     > 0
+triggerall   = P2BodyDist Y + 7*(EnemyNear,vel Y)*(EnemyNear,vel Y>0)  = [-66 -22*(stateno=110 && prevstateno=1000)  + 0,88]
+
+trigger1   = stateno = 600
+trigger1   = (var(35) =0  && var(36) = 0 )   ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger1   = movecontact
+trigger1   = Vel X > 0
+trigger1   = EnemyNear,StateType = S
+trigger1   = EnemyNear,MoveType = H
+
+trigger2   = stateno = 600
+trigger2   = (var(35) =0  && var(36) = 0 )   ||  var(36) > 0      ;空中双跳  ， 空中冲刺 次数限制
+trigger2   = movecontact
+trigger2   =   Vel X > 0
+trigger2   = EnemyNear,MoveType = H
+trigger2   = EnemyNear,StateType = A
+trigger3  = P2BodyDist Y > -55
+
+trigger3  =   stateno = 110   && time > 12 -3*(prevstateno = 1000)      ;升龙后 早出
+trigger3   =  Vel X > 0
+trigger3   = EnemyNear,MoveType = H
+trigger3   = EnemyNear,StateType = A   ||  (EnemyNear,stateno = [120,159])
+trigger3  = P2BodyDist Y > -45
+
+trigger4   = stateno = 110  && time > 12 - 4  ;&& var(36)=0
+;trigger4   =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 25
+trigger4   =   Vel X > 0
+trigger4   =  EnemyNear,MoveType = H
+trigger4   =   (EnemyNear,stateno = [120,159])   ||    EnemyNear,StateType != A     ;敌人防御或者 不在空中
+
+trigger5   = stateno = 50 ; && time > 4  && var(36)=0
+trigger5   = time > 4   ;12
+trigger5  =   Vel X > 0
+trigger5  =  EnemyNear,MoveType = H
+trigger5  = helper(32000),var(45)> 0   ;地波存在
+
+
+
+ ;空中 下C  发波                       立回
+[State -3, Jump Strong punch]
+Type = ChangeState
+value = 650
+TriggerAll = var(59) > 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = var(17)=0   ;非特殊时长
+triggerall =    fvar(19) =0
+TriggerAll = StateType = A
+TriggerAll =  frontedgedist > 5                                                              ;防止 起身翻滚 导致失误
+TriggerAll = EnemyNear(var(55)),vel x < 15
+TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[-3, 999]
+TriggerAll =    (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = P2bodyDist Y    > -85  ;20
+triggerAll  = pos Y < - 11   ||   stateno = 106  ||   stateno = 115
+TriggerAll = stateno != 650
+
+trigger1   = stateno = 106                ;快要落地时，骗对手起身技
+trigger1   = !InGuardDist
+trigger1   = time = 9
+trigger1   = random < 999 - 999*  ( EnemyNear(var(55)),time - var(19) > 20 )*(0.4+0.1*fvar(22))    ;相对时间差额20以上则不用 ;
+trigger1   = EnemyNear,stateno != 5120  ||  (EnemyNear,stateno = 5120     &&  EnemyNear,animtime < -20)
+trigger1   = random < 333 + 333*(life > 0.85*lifemax)  + 333*(life > 0.35*lifemax)
+trigger1   = EnemyNear,Statetype = L
+
+
+trigger2   = stateno = 106
+trigger2   = random < 999 - 999*  ( EnemyNear(var(55)),time - var(19) > 20 )*(0.4+0.1*fvar(22))    ;相对时间差额20以上则不用 ;
+trigger2   = time = 5  ;  +3*(random % 2 !=0)
+trigger2= random <333+666*(EnemyNear,movetype =H)-666*(InGuardDist)+ 999*(InGuardDist && var(49)>0&& enemynear,vel x <3 && enemynear,movecontact=0)+ 333*(p2dist x> 100)+333*(enemynear,stateno<200)+333*(p2dist x > 150 && enemynear,stateno<200)
+trigger2   = EnemyNear,Statetype != L
+
+trigger3   = stateno = 106                        ; 快要落地时，随便发个波
+trigger3   = random < 999 - 999*  ( EnemyNear(var(55)),time - var(19) > 20 )*(0.4+0.1*fvar(22))    ;相对时间差额20以上则不用 ;
+trigger3   = !InGuardDist
+trigger3   = time = 9   ;  -3
+trigger3   =  EnemyNear(var(55)),stateno < 200
+trigger3   = random <55 +  111* (p2dist x > 100) +  111* (p2dist x > 150)+  55* (p2dist x > 200) +  55* (p2dist x > 250)+33*fvar(22)
+trigger3   = EnemyNear,Statetype != L
+
+
+trigger4   = EnemyNear,Statetype != L            ; 对方挡身
+trigger4   = stateno = 106
+trigger4   = time = 5   ; +3*(random % 2 !=0)
+trigger4  = EnemyNear,ctrl = 0  &&  (EnemyNear, stateno >= 200  || EnemyNear, stateno < 200 && inguarddist   )
+trigger4  = EnemyNear,time > 20 && var(49)=0     ||   EnemyNear,movetype =H &&( EnemyNear,stateno !=[120,159]) && fvar(19)= 0
+trigger4  = random < 666 +333*(!enemy,numproj)
+
+
+trigger5   = EnemyNear,Statetype != L            ; 对方原地挡身
+trigger5   = stateno = 106
+trigger5   = time = 5  ; +3*(random % 2 !=0)
+trigger5   = EnemyNear,time > 20 &&   EnemyNear, vel x = 0
+trigger5  = random < 111 +111*(!enemy,numproj) + 111*(EnemyNear,time > 25)  + 111*(EnemyNear,time > 30) + 111*(EnemyNear,time > 35)
+
+trigger6   = EnemyNear,Statetype != L          ;饶后
+trigger6   = stateno = 106
+trigger6   = time = 5  ; +3*(random % 2 !=0)
+trigger6   = EnemyNear,facing = facing
+trigger6  = !inguarddist  || (!enemy,numproj)
+
+
+trigger7   = stateno = 106
+trigger7   = !InGuardDist
+trigger7   = time > 5
+trigger7   = backedgedist < 45              ;龟到墙角 发波  防止翻滚
+trigger7   = random <33 +  33* (p2dist x <100) +  33* (p2dist x <55) +  33* (p2dist x <25)  +33*fvar(22)
+trigger7   =  EnemyNear(var(55)),stateno >= 200
+trigger7   = EnemyNear,Statetype != A
+trigger7   = EnemyNear,movetype = I
+trigger7   = EnemyNear,vel x != [-4,4]
+trigger7   = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 55
+trigger7   = (  (enemynear,pos x - pos x)*facing  )     > 0
+
+trigger8   = 1   ;打到霸体
+trigger8   = random > 111 + 111* fvar(22)
+trigger8   = stateno = 600  ||   stateno = 610  || stateno = 620
+trigger8   =  movehit
+trigger8   = fvar(19) = 0
+trigger8   = EnemyNear(var(55)),movetype != H
+
+
+trigger9  = stateno = 115 && time > 9  - ceil(0.5*fvar(22))         ;空中的后后
+trigger9  = var(17)=0 ;非长时
+
+trigger10  = stateno = 106  ; 无路可退时
+trigger10   = time > 5
+trigger10   = backedgedist < 45
+trigger10  = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 25
+trigger10  = random < 55*(EnemyNear,ctrl = 0) +111*(EnemyNear,time > 15 && p2dist x > 55)+222*(enemy,numproj)  +333*(EnemyNear,time > 10 && EnemyNear,movecontact = 0)
+
+
+;空中 下C  发波                       连段
+[State -3, Jump Strong punch]
+Type = ChangeState
+value = 650
+TriggerAll = var(59) > 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall =    fvar(19) =1  ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )
+TriggerAll = StateType = A
+TriggerAll =    (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) =[-3, 999]
+TriggerAll =    (  (enemynear,pos x - pos x)*facing  )     > 0
+TriggerAll = P2bodyDist Y    > -75  ;-65
+triggerAll  = pos Y < - 11   ||   stateno = 106
+TriggerAll = stateno != 650
+
+trigger1   = stateno = 610
+trigger1   = var(36) > 0   || Vel X <= 0   ;空中双跳  ， 空中冲刺 次数限制       用尽     或  后退
+trigger1   = movecontact
+trigger1   = EnemyNear,MoveType = H
+
+
+trigger2 = StateNo = 610  && movecontact
+trigger2 = EnemyNear,MoveType = H
+trigger2 = random < 999 - 999*(vel Y < 0   &&   var(36) = 0 )
+;trigger2 = p2bodydist Y < -15
+
+
+trigger3 = StateNo = 610  || StateNo = 620
+trigger3 =    moveguarded
+trigger3 = EnemyNear,MoveType = H
+trigger3 =  var(36) = 0
+
+trigger4 = 1
+trigger4 =  StateNo = 620
+trigger4 =  ( EnemyNear,statetype != A  && var(36) = 0 )||  ( P2BodyDist Y  != [-45,95])
+trigger4 =  movehit
+trigger4 = EnemyNear,MoveType = H
+
+trigger5  = var(17)=0 ;非长时
+trigger5   = stateno = 115 && time > 6; 9  - ceil(0.5*fvar(22))
+
+trigger6   = stateno = 600 && animelemtime(6) > 0     ||  stateno = 610 && animelemtime(8-1*(prevstateno=600)) > 0
+trigger6   = movehit
+trigger6   = random < 999 - 999*(vel Y < 0   &&   var(36) = 0 )
+
+trigger7   = stateno = 106 && time = 5        ;平推变化
+trigger7   = fvar(19) = 1
+
+trigger8   = prevstateno = 45
+trigger8   = stateno = 50   && time > 5      ;防止失误后 什么都不做
+trigger8   = (EnemyNear(var(55)),pos x - pos x)*facing  < 0
+trigger8   = EnemyNear(var(55)),statetype = A
+;trigger8   = vel y > 0    &&   trigger8   = time > 15
+trigger8   = fvar(19) = 1
+
+;=====================  脱离  =====================================
+[State -3,Brust]
+type = ChangeState
+value = 790
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = var(59) > 0
+triggerall = !ishelper && alive  && RoundState = 2
+triggerall = fvar(22)>=3    ||   var(46) < -900+300*(life<lifemax*0.15)  ;------- 凶级不使用  或者挨打15秒以上 （排球课等
+triggerall = helper(32000),var(19)=0   ;cooldown
+triggerall =  enemynear,time - enemynear,animtime < 1500  ||  enemynear,statetype = A
+triggerall = (P2bodydist Y = [-55,44+22*(enemynear,vel y < 0)])  ||  var(46) < -900  || (life < 0.15*lifemax)
+triggerall = pos Y > - 120     ||  pos Y < -240
+
+;trigger1 = var(17)=0             ||    random < 5       ;非特殊时长
+trigger1 =(((enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front))  =[-60,60]) ||  var(46) <  -900  || (life < 0.15*lifemax)
+trigger1 = InGuardDist  ||  helper(32000),InGuardDist   ||  helper(33000),InGuardDist
+trigger1 = random < 800 - 750*(palno=[1,3]) - 700*(palno=[4,6]) - 650*(palno=[7,12])  + 100*(GetHitVar(hitcount) > 25) +500*(life < 0.15*lifemax)+500*((EnemyNear,life < EnemyNear,lifemax*0.3) &&( EnemyNear,time - var(19) > 20 ))
+trigger1=var(46)<-700-200*(fvar(22)=1)+40*fvar(22)+100*(GetHitVar(hitcount)>50)+150*(life<0.7*lifemax)+300*(life<0.4*lifemax)+500*(life<0.2*lifemax)+500*((EnemyNear,life<EnemyNear,lifemax*0.3)&&(fvar(22)>=5)&&(EnemyNear,time-var(19)>20))
+trigger1 = var(46)<-15
+trigger1 = statetype != L
+trigger1 = Movetype = H
+trigger1 = stateno = [5000,5099]
+trigger1 = GetHitVar(hitcount) >  1 ;+ (7 - fvar(22))
+
+;trigger2 = var(17)=0             ||    random < 5       ;非特殊时长
+trigger2 = stateno=[150,159]
+trigger2 = Movetype = H
+trigger2 = var(46) > 400  - 50*(life < (0.1+0.05*(fvar(22)))*lifemax)  -50*(power >=3000) -100*((EnemyNear(var(55)),pos x - pos x)*facing  = [-25,50])
+
+;第三条为 面对强势对手  变得果断
+trigger3 = fvar(22) >= 5
+trigger3 = palno = [10,12]         ;最高强度时，允许缩短【脱离】冷却
+trigger3 =(((enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front))  =[-60,60]) ||  var(46) <  -900  || (life < 0.15*lifemax)
+;trigger3 = InGuardDist  ||  helper(32000),InGuardDist   ||  helper(33000),InGuardDist
+trigger3 = (life<lifemax*0.7&&helper(32000),var(56)<800 )||(life < lifemax*0.55  && helper(32000),var(56)<1100 )||(life < lifemax*0.4 && helper(32000),var(56)<1500)||(var(53)>0);||1
+trigger3 = var(46)<-15             ;helper(34000),var(56)也行
+trigger3 = statetype != L
+trigger3 = Movetype = H
+trigger3 = stateno = [5000,5099]
+;trigger3 = GetHitVar(hitcount) >  1
+
+
+ignorehitpause = 1
+
+
+
+;---------------------------------------------------------------------------
+;(不常用技能）
+;---------------------------------------------------------------------------
+
+
+
+; 201 轻拳骗投技改
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 201
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = EnemyNear,MoveType = H
+TriggerAll = EnemyNear,stateno =[120,159]
+
+Trigger1 = stateno = 200
+Trigger1 = time = [0,1]
+Trigger1 = random < 333 - 50*fvar(22)
+
+
+; 1105； ai用反向 105
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 1105
+triggerall = helper(32000),var(15)=0
+triggerall = var(59) >= 1
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+
+Trigger1 = fvar(19) > 0;= 1           ; 3221
+Trigger1 = stateno = 1230            ;闪步上挑之后
+Trigger1 = P2bodyDist Y  + 5*( EnemyNear,vel y) *( EnemyNear,vel y > 0) > -125
+Trigger1 = animtime >= -6   -1*(EnemyNear(var(55)),Pos Y > -100)-1*(EnemyNear(var(55)),Pos Y > -80)-1*(EnemyNear(var(55)),Pos Y > -60) ;+3  ; 模仿手搓速度   +3
+Trigger1 = EnemyNear,movetype = H  &&  EnemyNear,StateType = A
+;Trigger1 = EnemyNear,Stateno = 3221
+
+Trigger2 = fvar(19)= 1   || EnemyNear,movetype = H && EnemyNear,stateno = [120,159]
+Trigger2 = EnemyNear,pos Y < -55  -11
+Trigger2 = EnemyNear, backedgedist < 25
+Trigger2 =  stateno = 220
+Trigger2 =  time = 1
+Trigger2 = random < 333
+Trigger2 = EnemyNear,StateType = A  || EnemyNear,movetype = H && EnemyNear,stateno = [120,159]
+Trigger2 =(  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 55
+
+trigger3 = StateNo = 230 && animelemtime(7) > 0  &&  fvar(11) >0  || stateno = 220  && movecontact  ||stateno = 1210 && animelemtime (11) >= 0 &&fvar(11) >0
+trigger3 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )   || movecontact  || fvar(11) >0   ; fvar(11) 攻击是否接触
+;trigger3 = EnemyNear,statetype != A
+trigger3 =  (  (enemynear,pos x - pos x)*facing  )     < 0
+
+Trigger4 = fvar(19)= 0
+Trigger4 = stateno = 200 || stateno = 400
+Trigger4 = animtime >= -1
+Trigger4 = EnemyNear, vel x >=0
+trigger4 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > -55
+Trigger4 =  (  (enemynear,pos x - pos x)*facing  )     < 0
+
+
+
+; 750后 的变化  -----------------------------------------------------
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 2300
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = numhelper(2350)= 0 && numhelper(2150)= 0  ; ----------- ----cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+;triggerall = var(17)=0   ;非特殊时长
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = EnemyNear,ctrl = 0
+TriggerAll = EnemyNear,MoveType = A || inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+Triggerall = stateno = 750 && time > 2 && animelemtime(4)>0
+Triggerall = random % (2 + ceil(7-fvar(22))     )=0
+
+Trigger1 = EnemyNear, vel x < -5
+Trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) > 200
+Trigger3 = backedgedist < 25
+Trigger4 = enemy,numproj    && p2bodydist x > 100
+;Trigger4 =  EnemyNear,StateType != A  && EnemyNear, animtime < - 38 +6*(fvar(22)>=5)
+;Trigger5 = random <  222 + 444*( EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime > 33)    + 444*(EnemyNear(var(55)),animtime < -33)
+
+
+; 750后 的变化             ;e = 1230
+[State -3, Stand Strong Punch-2]
+type = ChangeState                                                                                                                              ; helper(32000),var(23) 为闪步上挑CD
+value = 700     +(1230-700)*( (random % (3-1*(fvar(22)=1)+1*(EnemyNear(var(55)),vel x !=[-3,3])-1*( EnemyNear(var(55)),animtime =[-56,-28]) )= 0 ) && var(17)=0  && helper(32000),var(23)=0 )
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(37)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = EnemyNear,ctrl = 0
+TriggerAll = EnemyNear,MoveType = A || inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+Triggerall = stateno = 750  && time > 2 && animelemtime(4)>0       || stateno = 1020  && animtime >= -1 -ceil(fvar(22))
+
+Trigger1 = EnemyNear, vel x > 5
+
+Trigger2 = stateno = 750 && animelemtime(4)>0
+Trigger2 =  EnemyNear,ctrl = 0
+Trigger2 =  EnemyNear,StateType != A  && EnemyNear, animtime < -28-5
+Trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 55
+
+Trigger3 = stateno = 750 && animelemtime(4)>0
+Trigger3 = backedgedist < 25
+
+Trigger4 = stateno = 750 && animelemtime(4)>0
+Trigger4 =  EnemyNear,StateType = A   &&  EnemyNear, vel x > 0
+
+Trigger5 = stateno = 750 && animelemtime(4)>0
+Trigger5 = random < 333+333*(p2dist x > 120) +111*(life < 0.35*lifemax )+ 222*( EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime > 40)+ 333*(EnemyNear(var(55)),animtime < -28-5)
+
+trigger6 =  stateno = 1020      &&    animtime >= -1 -ceil(fvar(22))        ;黑暗球  结束时的变化
+trigger6 =  inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist) ||  enemynear,movetype = A
+
+
+
+; 750后 的变化              e = 105  省略105跳入106  防止判断循环
+[State -3, Stand Strong Punch-2]
+type = ChangeState
+value = 701     +(106-701)*(random % 2=0)
+triggerall = 1
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(36)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+TriggerAll = StateType != A
+TriggerAll = EnemyNear,StateType != L
+TriggerAll = EnemyNear,ctrl = 0
+TriggerAll = EnemyNear,MoveType = A || inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist)
+Triggerall = stateno = 750 && time > 2 && animelemtime(4)>0
+
+Trigger1 = random > 333  || fvar(22) >=3      ;凶级有可能什么都不做
+
+
+;1210集气 A                            圆弧
+[State -3, 1200]
+type = ChangeState
+value = 1210
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerAll = stateno = 1200 && time >=6
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear,pos Y < -75  || EnemyNear,Vel Y < 0.5 ;  ||  StateNo = 806
+
+
+trigger1 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )     ;连段
+;trigger1 = random < 333
+trigger1 = prevstateno = 220 ||  prevstateno = 230
+trigger1 =  EnemyNear(var(55)),statetype != A
+
+trigger2 = fvar(19) = 0                                                                 ;立回
+trigger2 = random < 0.1*(7-fvar(22))*(155+155* (EnemyNear(var(55)),statetype = A)  + p2bodydist x >55 )
+trigger2 =   !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - 5*( EnemyNear,vel x)=[25,85]
+
+trigger3 = fvar(19) = 0                                                       ;立回
+trigger3 =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) <= 0
+trigger3 =     (  (enemynear,pos x - pos x)*facing  )     > -30
+trigger3 =  EnemyNear(var(55)),statetype != A
+trigger3 =  EnemyNear(var(55)), animtime =[-19, -12]
+trigger3 =  EnemyNear(var(55)), movetype = I && EnemyNear(var(55)),vel x > 3
+
+;滑步向上挥
+;1220集气 B
+[State -3, 1200]
+type = ChangeState
+value = 1220
+triggerall = var(59) >= 1
+;triggerall = var(56) = 0            ;ai连发防止
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerAll = stateno = 1200 && time >=6
+triggerall = (EnemyNear(var(55)),statetype != L)
+triggerall =  EnemyNear(var(55)),pos Y < -85  || EnemyNear(var(55)),Vel Y < 0.5 ;  ||  StateNo = 806
+
+
+trigger1 = fvar(19) = 1 ||( EnemyNear(var(55)),movetype = H && EnemyNear(var(55)),stateno=[120,159] )     ; 连段
+trigger1 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - 5*( EnemyNear,vel x)=[-3,115]
+trigger1 = prevstateno = 420 ||  prevstateno = 220   ||  prevstateno = 230    ||   ProjHit8650 = 1  ||   ProjHit8660 = 1
+trigger1 =  EnemyNear(var(55)),statetype = A
+;trigger1 =  EnemyNear(var(55)),backedgedist < 25
+
+trigger2 = random < 55+155* (p2bodydist x > 95)  +  155*(EnemyNear(var(55)),vel Y =[-10,0])
+trigger2 = fvar(19) = 0                       ; 立回
+trigger2 = EnemyNear(var(55)),stateno !=[100,119]
+trigger2 =    !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+trigger2 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - 5*( EnemyNear,vel x)=[75,115]
+trigger2 =  EnemyNear,statetype = A
+trigger2 =  (EnemyNear(var(55)),vel Y =[-10,0]) &&  (EnemyNear(var(55)), pos Y > -65 )  ||   (EnemyNear(var(55)),vel Y =[0,5]) &&  (EnemyNear(var(55)), pos Y < -85 )
+trigger2 = var(20) =0  ;防止挡身
+
+trigger3 = fvar(19) = 1
+trigger3 =  (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) - 5*( EnemyNear,vel x)=[-3,115]
+trigger3 =  numhelper(8102)>0  ;黑暗球
+trigger3 =  EnemyNear(var(55)),statetype != A
+
+;1230集气 c
+[State -3, 1200]
+type = ChangeState
+value = 1230
+triggerall = var(59) >= 1
+triggerall = random % (2+var(20))= 0     ||  var(20)= 0   ;减小被挡身可能
+TriggerAll = random < 999 -999*(EnemyNear(var(55)),movetype = H && fvar(19)=0 && EnemyNear(var(55)),stateno !=[120,159] );防止弹刀
+triggerall = helper(32000),var(23)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = var(17)=0   ;非特殊时长
+;triggerAll = stateno = 1200 && time >=6
+triggerall = (EnemyNear(var(55)),statetype != L)
+triggerall =  EnemyNear(var(55)),pos Y < -75  || EnemyNear(var(55)),Vel Y < 0.5 ;  ||  StateNo = 806
+
+trigger1 = stateno = 1200 && time >=6
+trigger1 = (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) = [55,95]
+trigger1 = fvar(19) = 0   ;立回
+trigger1 = var(20) = 0  ||  random < 25  ;防止挡身
+trigger1 = random <25+25*(power>4000)+25*(!Inguarddist) +25*(enemy,numproj)+25*(EnemyNear(var(55)),stateno<200)+25*( (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )<75)
+trigger1 =  EnemyNear(var(55)),statetype != A
+
+trigger2 = stateno = 105   && time =1 ;ctrl
+trigger2 = fvar(19) = 0   ;立回
+trigger2 = (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) = [-3,75+15*(EnemyNear(var(55)),animtime < -28)]
+trigger2 = EnemyNear(var(55)),ctrl = 0
+trigger2 = EnemyNear(var(55)),time < 25
+trigger2 = random < 222*(backedgedist < 25) + 222*(backedgedist < 25 &&  EnemyNear,statetype = A )  +222*(EnemyNear(var(55)),animtime < -28)  +222*(EnemyNear(var(55)),time - EnemyNear(var(55)),animtime >40)
+trigger2 = var(20) = 0  ||  EnemyNear(var(55)),movetype = A  ;防止挡身
+
+trigger3  = random < (333+444* (EnemyNear(var(55)),animtime =[-40,-28]) )*(0.1+0.3*(life>lifemax*0.85)+0.3*(life>lifemax*0.55)+0.3*(EnemyNear(var(55)),animtime =[-35,-28]))*(0.4+0.1*fvar(22))
+;trigger3  =  Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100) ||(stateno = [120,149])
+trigger3  = stateno = 400 && time < 2    ; ||   stateno = 100 && time < 12
+trigger3 =  EnemyNear(var(55)),stateno >= 200
+;trigger1 =  EnemyNear(var(55)),ctrl = 0
+trigger3  = EnemyNear(var(55)),time -  EnemyNear(var(55)),animtime > 30   ;  ||  EnemyNear(var(55)),vel x > 3.5    ；对长时间技能
+trigger3  =  EnemyNear(var(55)),movetype = A
+trigger3  = var(19) <= 5    ;对方没有停时
+
+trigger4 = fvar(19) = 0   ;立回
+trigger4  =(numhelper(8102)>0)
+trigger4  = (stateno = 220  && time < 2)    ||   (Ctrl ||(stateno = [10,12])||(stateno = 21)||stateno = 100 )
+trigger4  = EnemyNear(var(55)),movetype = A
+trigger4  = EnemyNear(var(55)),prevstateno = [120,159]
+
+
+[State -3, 1020]       ;黑暗球
+type = ChangeState
+value = 1020
+triggerall = var(59) >= 1
+triggerall = random % (   ceil(1+var(57))    ) = 0  || fvar(19)>0  ; 【手加减】的应用
+triggerall = helper(32000),var(12)=0   ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = EnemyNear(var(55)),stateno != 5210
+triggerall = EnemyNear(var(55)),vel x = [-4,4]
+triggerall = helper(32000),var(45)= 0   ;存在  ;不要刚发完波 就放
+triggerall = helper(32000),var(13)= 0   ;黑暗球释放时 未遭到攻击
+triggerall = random < 999- 999*(numhelper(2350)>0 && helper(2350),time < 95 );眨眼  f
+triggerall =     (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [40+30*( fvar(19)=0 ||  EnemyNear(var(55)),statetype = L)-10*(numhelper(2003)>0),100]
+triggerall =     (  (enemynear,pos x - pos x)*facing  )     > 0
+
+trigger1 = 1
+trigger1 = fvar(19)=0       ;敌人属于立回
+trigger1 = fvar(22)< 5;狂中时 不使用
+trigger1 = Ctrl ||(stateno = [10,12])||(stateno = 21)||(stateno = 100);||(stateno = [120,149])&& random < 55
+trigger1 = !inguarddist
+trigger1 = enemynear,movetype = H      && (EnemyNear, stateno != [120,159])       ;敌人大概在挡身
+trigger1 = random < 11 + (7-fvar(22))* (22 + 55*(enemynear,statetype = A  ))     ; && enemynear,stateno = [120,159]
+trigger1 = p2bodydist x > 75
+
+trigger2 =  0
+trigger2 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [50,95+15*(enemynear,backedgedist < 25)]
+trigger2 = ( EnemyNear,stateno =[5000,5299] )   ||  fvar(19)> 0
+;trigger2 = fvar(19)> 0
+;trigger2 =  EnemyNear,stateno = 3263  ||   EnemyNear,stateno = 3265 && EnemyNear,time>11  ||   EnemyNear,stateno = 3265 && EnemyNear,time>11
+trigger2 =  numhelper(2003)>0    || numhelper(2151)>0     ||  EnemyNear,stateno = 3263 ||  EnemyNear,stateno = 3264||  EnemyNear,stateno = 3266 || ( EnemyNear,stateno =[5000,5299] )
+trigger2 = EnemyNear,pos Y > -15   &&   EnemyNear,vel Y >= 0
+trigger2 =  Ctrl ||(stateno = [10,12])||(stateno = 21)  ||(stateno = 100)
+trigger2 = random <   111+222*fvar(22)                        ;压倒地
+
+trigger3 = Ctrl                                                                                      ;对当身
+trigger3 = EnemyNear,movetype = H   &&  EnemyNear,time > 120  && (EnemyNear, stateno != [120,159])
+trigger3 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 25
+trigger3 = random < 55 +55*(life > 0.95*lifemax)  +55*(life > 0.85*lifemax)
+
+trigger4 = 1                                       ;平时压制？大部分已经取消
+trigger4 = stateno = 100   ||   stateno = 21
+trigger4 = var(17)= 0
+;trigger4 = fvar(19) = 0    ;立回
+trigger4 = (EnemyNear,statetype = L)  ||   EnemyNear,movetype = H   && ( EnemyNear,stateno = [3263,3267] ) ;   ||  (EnemyNear,stateno=[5000,5099])
+trigger4 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) = [30,85]
+trigger4 =  EnemyNear, pos y > - 15
+trigger4 =  random < 55 +55*fvar(22)
+trigger4 =   !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)
+
+
+;trigger5 =  random % (2+1*(life<0.85*lifemax)+1*(life<0.55*lifemax)+1*(life<0.35*lifemax)+99*(fvar(22)>=5 && life<0.85*lifemax)  ) = 0
+trigger5 = (  (enemynear,pos x - pos x)*facing - const(size.ground.front)- enemynear,const(size.ground.front)   ) < 100
+trigger5 =    (EnemyNear,pos Y > -15-5*(p2bodydist x > 65)-15*(EnemyNear,stateno = [3263,3267])) &&  EnemyNear,vel Y >= -1.5  ; ||  EnemyNear,backedgedist < 25
+trigger5 =  EnemyNear,statetype = A   || EnemyNear,statetype = L         ;压制 起身
+trigger5 =  EnemyNear,vel x <= 0
+;trigger5 = fvar(19)>0
+trigger5 =  (EnemyNear,stateno = [3263,3267]) || (EnemyNear,stateno = 2407) ||(EnemyNear,stateno = 5120 && EnemyNear,animtime < -40-5*(life<0.85*lifemax) -5*(life<0.5*lifemax)   )
+trigger5 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||stateno = 100
+trigger5 = random < 55 +666*(life<0.85*lifemax) +111*(life<0.55*lifemax) +111*(life<0.35*lifemax)
+
+
+ ;格挡
+[State -3, 105]
+type = ChangeState
+value = 1700 + (105-1700)*((random%((6+ceil(0.8*fvar(22)))+9*(enemy,numproj))=0) && var(17)=0 && backedgedist > 75  && helper(32000),var(16)=0)
+triggerall = var(59) > 0
+triggerall = ( var(17)>0 && helper(32000),var(27) <=30) || (enemy,numproj  && fvar(18)=0 && helper(32000),var(27) <= 20) ||  helper(32000),var(27) <= 0   ;cooldown
+TriggerAll = random % (1+1*(helper(33000),var(27) > 10 && var(17)=0 )      ) = 0          ;cooldown
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = EnemyNear(var(55)),statetype != L
+TriggerAll = random % (1+3*(helper(33000),var(37) > 0) ) = 0          ;cooldown
+triggerall = !Enemy,HitDefAttr = SCA,AT        ;避免移动投    但无法避免0帧投
+triggerall = EnemyNear(var(55)),stateno != helper(33000),var(7) ; &&  helper(33000),var(7) !=0      ;记录过的对方投技账号
+triggerall = EnemyNear(var(55)),stateno != helper(33000),var(8) ; &&  helper(33000),var(8) !=0      ;记录过的对方投技账号
+triggerall = EnemyNear(var(55)),stateno != helper(33000),var(9) ; &&  helper(33000),var(9) !=0      ;记录过的对方投技账号
+triggerall = statetype != A
+triggerall =  fvar(19)=0        ;立回
+
+triggerall = (  inguarddist    || (helper(32000), inguarddist)    || (helper(33000), inguarddist) ) ||    EnemyNear(var(55)),stateno >=5000
+triggerall =   EnemyNear(var(55)),facing  != facing
+triggerall =  (EnemyNear(var(55)),pos x - pos x)*facing > 0
+triggerall = ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) > 35
+triggerall =  stateno = 105 ||   stateno = 700  ||   stateno = 701
+triggerall = time = [1,2]
+triggerall =  prevstateno != 750  && stateno != 750
+triggerall =  prevstateno != 2300 && stateno != 2300
+triggerall =  prevstateno != 2600 && stateno != 2600
+triggerall =  random < 950   ||   var(17)>0       ; 非长时 则有小几率例外
+                                                                                    ;时长  推荐采用精防
+trigger1 = random<(0.4+0.1*fvar(22))*(0.5+0.5*((life/lifemax)=[0.25,0.75]))*(111+66*fvar(22)+444*(EnemyNear(var(55)),time - var(19) > 5)+444*(enemy,numproj)+999*(var(17)>0))
+trigger2 = random<(0.4+0.1*fvar(22))*(111+222*( EnemyNear(var(55)),time - var(19) > 5 )+333*(   !inguarddist   &&  ((helper(32000), inguarddist)    || (helper(33000), inguarddist)   ))   )
+trigger3 = (palno =11|| palno%3=0 ) &&  random < 300 +100*fvar(22)  -50*((life/lifemax)=[0.25,0.75])  ;||  1   ;测试用  双数P喜爱精防
+trigger3 =  palno!=12
+
+ ;手加减时  跑步中  距离够了就出招
+[State -3, 105]
+type = ChangeState
+value = 210  + (410-210)*(random % 2 = 0)
+triggerall = var(59) > 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall =  fvar(19)=0        ;立回
+triggerall =  fvar(16)=0  &&  var(17)=0          ;非特例 非长时
+triggerall = var(57)>0          ;手加减
+
+trigger1 =  stateno = 100   &&  time > 2
+trigger1 = ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) < 55
+trigger1 = EnemyNear(var(55)),pos Y > - 35
+trigger1 =  !inguarddist   &&  !enemy,numproj
+trigger1 = random < var(57)*10
+
+
+ ;小跳   最后补充 【跑步】时 什么都不做
+[State -3, 105]
+type = ChangeState
+value = 105
+triggerall = var(59) >= 1
+triggerall = helper(32000),var(16)=0   ;cooldown
+triggerall = backedgedist > 66   || ( random % ( 7 - ceil(fvar(22))) = 0  )
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+;triggerall = var(17)=0   ;非特殊时长
+;triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear(var(55)),stateno != 5210
+triggerall = fvar(19)=0
+
+
+trigger1 = fvar(16) =0    ;非特例
+trigger1 = var(17)=0  ||   (  !inguarddist   &&  !enemy,numproj   )      ;非特殊时长         ;或防止顶到对方集气
+trigger1  =   stateno = 21   &&  (vel x > 0 || random % 5 = 0   )  ||   stateno = 100
+trigger1  = (  (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front)   ) < 5
+trigger1  = random < 25
+
+trigger2 = var(17)=0   ;非特殊时长
+trigger2  = StateNo = 230 && animelemtime(7 + 2) > 0   &&    fvar(11) >0     ;连段
+
+trigger3 = var(17)=0   ;非特殊时长
+trigger3 = stateno = 1210   && animelemtime (11) >= 0 && fvar(11)   >0  ;= 1  ;   ;圆弧之后没有power可接
+trigger3 = animtime >= -1
+
+trigger4 = stateno = 400     ||     stateno = 410  ||     stateno = 800
+trigger4 = animtime >= -1
+trigger4 = fvar(19)=0
+trigger4 = random < 222 + 55*(p2dist x > 0) + 155*(EnemyNear(var(55)),vel x !=[-5,5])+ 155*(stateno = 800) + 999*(   ( (EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) )  = [-15,15]    )
+trigger4 = var(17)=0   ;非特殊时长
+
+
+ ; 最后补充  出【随机】动作              ;e = 1220
+[State -3, 105]
+type = ChangeState
+value = 204      + (1201-204)*(fvar(22)<5 && var(57)>0 && life > lifemax * 0.55 && p2dist x < 160 )
+triggerall = var(59) >= 1
+triggerall = var(17)=0   ;非特殊时长
+triggerall = fvar(16)=0   ;非特例
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+triggerall = helper(32000),var(24)=0   ;cooldown
+triggerall = (EnemyNear,statetype != L)
+triggerall =  EnemyNear(var(55)),pos y > -110
+triggerall =  EnemyNear(var(55)),stateno != 5210
+triggerall =  EnemyNear(var(55)),facing != facing
+triggerall = power >= 1000
+triggerall = fvar(19)=0
+triggerall =(fvar(22)>=5 && life < lifemax * 0.95) || (fvar(22)<5 && var(57)>0 && life > lifemax * 0.55 && p2dist x < 160 )
+
+trigger1 =  Ctrl ||(stateno = [10,12])||(stateno = 21)||stateno = 100
+trigger1 =  !inguarddist    && (helper(32000), inguarddist = 0)    && (helper(33000), inguarddist= 0)  &&(!enemy,numproj)
+trigger1 =  random <25+55*((EnemyNear(var(55)),pos x - pos x)*facing  = [100,200] ) +111*((EnemyNear(var(55)),pos x - pos x)*facing  = [300,350] )
+
+trigger2 = stateno = 105 && time = 1
+trigger2 = random < 155+ 255*(EnemyNear(var(55)),ctrl = 1)+ 999*(EnemyNear(var(55)), stateno = [5200,5299])
+trigger2 = EnemyNear(var(55)),movetype != H
+
+
+
+ ;最后补充  【宽屏】时  距离太远什么都不做
+[State -3, 105]
+type = ChangeState
+value = 100
+triggerall = var(59) > 0
+triggerall = Roundstate = 2  && alive && (!ishelper)
+triggerall = statetype != A
+
+trigger1 = fvar(19)=0        ;立回
+trigger1 =  Ctrl ||(stateno = [10,12])||(stateno = 21)
+
+trigger1 =  !inguarddist
+trigger1 =  (EnemyNear(var(55)),pos x - pos x)*facing  > 350  ; 320
+
+;----------------------------------------------
+;----------------------------------------------
+;  ((EnemyNear(var(55)),pos x - pos x)*facing - const(size.ground.front)- EnemyNear(var(55)),const(size.ground.front) ) < 0
+;   (EnemyNear(var(55)),pos x - pos x)*facing  < 50
+;   (EnemyNear(var(55)),pos x - pos x)*facing  = [-5,50]
+
+;Clsn1Default: 1
+;  Clsn1[0] = -43, 217, 50, 252
+  
+;triggerall = EnemyNear,time - EnemyNear,animtime  < 51||(  EnemyNear,time - EnemyNear,animtime  < 99 &&EnemyNear,time > 57)||( EnemyNear,statetype = A && EnemyNear,pos y +8*(EnemyNear,vel y) <-35 )|| EnemyNear,time - EnemyNear,animtime>103
